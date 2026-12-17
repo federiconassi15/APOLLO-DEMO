@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030405">
+<meta name="description" content="A flight through the fifteen chapters of Apollo 11. Land Eagle, work the guidance computer and walk Tranquility Base.">
+<title>One Small Step · Apollo 11 · FED-004</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<canvas id="screen" aria-label="Spacecraft view. Drag to look around or use two fingers to zoom."></canvas>
+<div id="app">
+<header>
+<button id="brand" data-act="home" aria-label="Mission home">
+<svg viewBox="0 0 64 58" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="32" cy="29" r="24"/><path d="M25 21l4-3v20m6-17 4-3v20" stroke-width="3"/><path d="M12 33C-10 53 24 46 46 32S66 9 50 16" stroke="#f4b65d"/><circle cx="51" cy="29" r="2.6" fill="#f4b65d" stroke="none"/></svg>
+<span>APOLLO 11<small>FED — 004</small></span></button>
+<nav id="views"></nav>
+<div class="right"><button data-act="audio" id="sound" aria-label="Toggle audio"><svg viewBox="0 0 31 26" width="27" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11v4m5-9v14m5-18v22m5-17v12m5-11v10m5-7v4"/></svg></button><button data-act="menu" class="menu"><span>Index</span><i></i></button></div>
+</header>
+<section id="home">
+<div class="eyebrow"><em></em>16 – 24 JULY 1969</div>
+<h1>One small<br>step<span>.</span></h1>
+<div class="cta"><button class="primary" data-act="begin">Begin mission</button><button class="play" data-act="film"><b>▶</b>Watch film <small>01:58</small></button></div>
+</section>
+<section id="hud"></section>
+<div id="toast" role="status"></div>
+<div id="strip"></div>
+<footer id="rail"></footer>
+</div>
+<aside id="sheet" hidden role="dialog" aria-modal="true" aria-label="Mission index"></aside>
+<aside id="player" hidden><video playsinline controls preload="none" id="film" aria-label="One Small Step, documentary film"></video><button class="exit" data-act="exitfilm" aria-label="Close film">×</button></aside>
+<div id="still" hidden><button data-act="exitphoto">Back</button><button data-act="shutter">Save photograph</button></div>
+<noscript>This interactive mission needs JavaScript. <a href="assets/film.mp4">Watch the film</a>.</noscript>
+<script type="module" src="app.mjs"></script>
+</body></html>
