@@ -1,7 +1,7 @@
-import {Mesh,T,RY,RZ,RX,M,S,Y,Z,X,PI,TAU,cos,sin,both,colors,mul,add,mix} from './geometry.mjs'
+import {Mesh,T,RY,RZ,RX,M,S,Y,Z,X,PI,TAU,cos,sin,both,colors,mul,add,mix} from './geometry.mjs?v=35ae5a3b3ba0'
 Object.assign(colors,{kapton:[.98,.59,.185,.27,9],foil:[.97,.78,.37,.31,9],blanket:[.18,.16,.135,.55,9],mylar:[.85,.85,.83,.26,9],ivory:[.87,.849,.796,.47,0],skin:[.68,.7,.73,.28,1],oxide:[.64,.129,.054,.78,0],port:[.042,.09,.112,.1,7],visor:[.84,.51,.10,.08,7],cork:[.43,.30,.21,.65,0]})
 export function random(seed=42){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
-import {buildCabin} from './cabin.mjs'
+import {buildCabin} from './cabin.mjs?v=35ae5a3b3ba0'
 const db={}
 export function model(id){
  if(db[id])return db[id]

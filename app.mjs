@@ -1,11 +1,11 @@
-import {create,start,advance,act,chapter,modes,clock,ground,duration} from './flight.mjs'
-import {initCabin,drawCabin,operateCabin,buildCabin} from './cabin.mjs'
-import {scene,cameraPose,sizes} from './scene.mjs'
-import {model} from './fleet.mjs'
-import {PI,TAU,sin,cos,rad,clamp,smooth,mix,Mesh,I,T,RX,pivot} from './geometry.mjs'
-import {orbitChart} from './orbits.mjs'
-import {archive} from './archive.mjs'
-import {radio,cue,lines} from './radio.mjs'
+import {create,start,advance,act,chapter,modes,clock,ground,duration} from './flight.mjs?v=35ae5a3b3ba0'
+import {initCabin,drawCabin,operateCabin,buildCabin} from './cabin.mjs?v=35ae5a3b3ba0'
+import {scene,cameraPose,sizes} from './scene.mjs?v=35ae5a3b3ba0'
+import {model} from './fleet.mjs?v=35ae5a3b3ba0'
+import {PI,TAU,sin,cos,rad,clamp,smooth,mix,Mesh,I,T,RX,pivot} from './geometry.mjs?v=35ae5a3b3ba0'
+import {orbitChart} from './orbits.mjs?v=35ae5a3b3ba0'
+import {archive} from './archive.mjs?v=35ae5a3b3ba0'
+import {radio,cue,lines} from './radio.mjs?v=35ae5a3b3ba0'
 
 const $=q=>document.getElementById(q),canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:true}),make=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c}
 const asset=f=>globalThis.embedded?.[f]||f
@@ -44,7 +44,7 @@ function menu(){
 }
 function chapters(){openSheet('chapters',title('Ground elapsed time','Flight plan')+'<div class="grid"><div>'+chapter.slice(0,8).map(q=>indexLine(q.i)).join('')+'</div><div>'+chapter.slice(8).map(q=>indexLine(q.i)).join('')+'</div></div>')}
 function help(){
- openSheet('help',title('Operator reference','Flight manual')+'<div class="grid"><div class="col"><h3>Landing</h3><p>Choose Assisted to let Eagle reduce drift and settle automatically. Use the direction pad to take over horizontal motion. Hold thrust up or down for vertical speed. In Simulation, throttle and attitude rates persist until you change them. Historical starts over West crater with reconstructed alarms and guidance. Select Manual to take over.</p><div class="k">Touchdown limits for this trainer</div><p>Keep vertical speed below 2.6 m/s, lateral speed below 1.3 m/s and tilt below 11°. The amber target marks the historical site. The contact light can appear before the pads touch.</p><h3>Docking and ascent</h3><p>During docking, match X and Y offsets to zero. Use yaw to correct the angle. Brake before contact. Aim for under 0.35 m/s closure, under 0.12 m/s drift, within 0.38 m of the port. On ascent, guided pitch is available. In manual ascent, pitch downrange gradually and use Brake to arrest rotation.</p><h3>Re-entry</h3><p>Bank left or right to control lift. Keep loads below 12 g. Deploy drogues below 7,800 m and 195 m/s. Deploy mains below 3,200 m and 120 m/s. Slow time before deployment.</p></div><div class="col"><h3>Controls</h3><p><kbd>Space</kbd> Begin or pause. <kbd>W S</kbd> thrust or vertical translation. <kbd>Arrows</kbd> translate. <kbd>A D</kbd> roll. <kbd>I K</kbd> pitch. <kbd>Q E</kbd> yaw. <kbd>B</kbd> brake rotation. <kbd>X</kbd> abort. <kbd>C</kbd> cockpit. <kbd>P</kbd> photo mode. <kbd>Esc</kbd> back. Drag to turn, pinch or scroll to zoom.</p><p>Touch and hold the flight pads. Tap the axis label to change control sets. On a gamepad the left stick translates, right stick tips the craft, triggers control thrust, bumpers yaw, A starts or jumps, B brakes, Y enters a cockpit and Start pauses.</p><h3>Guidance computer</h3><p>Enter a cockpit, then select DSKY. Key VERB 16 NOUN 36 ENTR to monitor mission time. VERB 05 NOUN 09 ENTR recalls alarms. Use RSET to acknowledge one. Guided mode includes key sequences. This is a training subset of the computer.</p><h3>Mission time</h3><p>The chapters compress long transfers and skip to historical checkpoints. The lander, ascent, docking and entry run at adjustable physical time. Surface equipment can be placed freely. Mission Control follows the active state.</p></div></div>')
+ openSheet('help',title('Operator reference','Flight manual')+'<div class="grid"><div class="col"><h3>Landing</h3><p>Choose Assisted to let Eagle reduce drift and settle automatically. Use the direction pad to take over horizontal motion. Hold thrust up or down for vertical speed. In Simulation, throttle and attitude rates persist until you change them. Historical starts over West crater with reconstructed alarms and guidance. Select Manual to take over.</p><div class="k">Touchdown limits for this trainer</div><p>Keep vertical speed below 2.6 m/s, lateral speed below 1.3 m/s and tilt below 11°. The radar is north-up. Steer the white drift line toward the amber target. The triangle tracks heading. Brake drift as you approach. The contact light can appear before the pads touch.</p><h3>Docking and ascent</h3><p>During docking, match X and Y offsets to zero. Use yaw to correct the angle. Brake before contact. Aim for under 0.35 m/s closure, under 0.12 m/s drift, within 0.38 m of the port. On ascent, guided pitch is available. In manual ascent, pitch downrange gradually and use Brake to arrest rotation.</p><h3>Re-entry</h3><p>Bank left or right to control lift. Keep loads below 12 g. Deploy drogues below 7,800 m and 195 m/s. Deploy mains below 3,200 m and 120 m/s. Slow time before deployment.</p></div><div class="col"><h3>Controls</h3><p><kbd>Space</kbd> Begin or pause. <kbd>W S</kbd> thrust or vertical translation. <kbd>Arrows</kbd> translate. <kbd>A D</kbd> roll. <kbd>I K</kbd> pitch. <kbd>Q E</kbd> yaw. <kbd>B</kbd> brake rotation. <kbd>X</kbd> abort. <kbd>C</kbd> cockpit. <kbd>P</kbd> photo mode. <kbd>Esc</kbd> back. Drag to turn, pinch or scroll to zoom.</p><p>Touch and hold the flight pads. Tap the axis label to change control sets. On a gamepad the left stick translates, right stick tips the craft, triggers control thrust, bumpers yaw, A starts or jumps, B brakes, Y enters a cockpit and Start pauses.</p><h3>Guidance computer</h3><p>Enter a cockpit, then select DSKY. Key VERB 16 NOUN 36 ENTR to monitor mission time. VERB 05 NOUN 09 ENTR recalls alarms. Use RSET to acknowledge one. Guided mode includes key sequences. This is a training subset of the computer.</p><h3>Mission time</h3><p>The chapters compress long transfers and skip to historical checkpoints. The lander, ascent, docking and entry run at adjustable physical time. Surface equipment can be placed freely. Mission Control follows the active state.</p></div></div>')
 }
 function settings(){openSheet('settings',title('Preferences','Display & sound')+'<p>Rendering resolution</p><div class="actions">'+['Low','Balanced','High'].map((q,i)=>btn('quality:'+i,q,'btn '+(i===quality?'on':''))).join('')+'</div><p>Choose Low on slower phones. The simulator still integrates at 120 steps per simulated second.</p>'+btn('audio',sound.enabled?'Mute sound':'Enable sound')+'<p>Exterior views in space use radio calls. Mechanical vibration is audible in the cabin. The film includes a separate musical score.</p>'+btn('help','Flight manual'))}
 function gallery(j=0){
@@ -64,7 +64,7 @@ function launch(){
  if(s.result)return
  if(!ready){pending=true;toast('Preparing the instruments…');return}
  if(!sound.enabled&&page==='flight'&&!manualMute)aud()
- if(!session){start(s);session=true;paused=false;if([0,8,9].includes(s.i)&&sound.enabled&&s.radio)receive(s.i===0?0:s.i===8?1:2)}
+ if(!session){start(s);session=true;if(sound.enabled&&![0,8,9].includes(s.i)){sound.tone(470+s.i*19,.18,.039);sound.tone(790+s.i*11,.18,.032,'sine',.14)}paused=false;if([0,8,9].includes(s.i)&&sound.enabled&&s.radio)receive(s.i===0?0:s.i===8?1:2)}
  else{s.run=!s.run;paused=!s.run;if(paused)sound.pause()}
  layout()
 }
@@ -119,7 +119,7 @@ function deck(){
   if(view==='window'){strip.innerHTML=flightPads();hud.innerHTML='<div class="gear briefgear">'+btn('view:pilot','Panel','')+btn('outside','Exterior','')+'</div>'}
  }else{
    hud.className='flight'
-   hud.innerHTML='<div id="read">'+numbers(stats())+'</div><div id="landmark" hidden><span></span></div><div class="gear">'+(s.i!==9?btn('cockpit','Cockpit',''):'')+btn('photoMode','Camera','')+btn('help','Controls','')+(s.i===7?btn('abort','Abort','alert'):'')+'<span id="alarm" class="mono amber"></span></div>'
+   hud.innerHTML='<div id="read">'+numbers(stats())+'</div><div id="landmark" hidden><span></span></div>'+(s.i===7?'<canvas id="radar" width="300" height="335" aria-label="Landing radar and drift vector"></canvas>':'')+'<div class="gear">'+(s.i!==9?btn('cockpit','Cockpit',''):'')+btn('photoMode','Camera','')+btn('help','Controls','')+(s.i===7?btn('abort','Abort','alert'):'')+'<span id="alarm" class="mono amber"></span></div>'
    strip.innerHTML=flightPads()
  }
  if(s.result)strip.innerHTML='<div class="actions">'+btn('assess','Assessment')+btn('restart','Retry')+btn('next','Continue')+'</div>'
@@ -132,7 +132,7 @@ function assess(){
 function hangar(){
  let items=Object.entries(data).map(([v,[q]])=>'<option value="'+v+'" '+(kind===v?'selected':'')+'>'+q+'</option>').join('')
  hud.className='vignette'
- hud.innerHTML='<div class="explabel"><div class="meta">Engineering   /   Drag to rotate</div><h2>'+data[kind][0]+'</h2><p>'+data[kind][1]+'</p><div class="row"><select aria-label="Select assembly" id="object">'+items+'</select>'+btn('reset','Reset')+'</div><div class="row"><small>Assembled</small><input type="range" min="0" max="1" value="'+explode+'" step=".01" id="explode" aria-label="Separate the components"><small>Exploded</small></div></div><div class="gear" style="bottom:auto;top:15vh"><div id="parts">'+model(kind).parts.map((p,j)=>btn('part:'+j,p.title,part===j?'on':'')).join('')+'</div></div>'
+ hud.innerHTML='<div class="explabel"><div class="meta">Engineering   /   Drag to rotate</div><h2>'+(part<0?data[kind][0]:model(kind).parts[part].title)+'</h2><p>'+(part<0?data[kind][1]:'Component isolated. Drag to orbit, zoom to inspect, or reset to see the assembly.')+'</p><div class="row"><select aria-label="Select assembly" id="object">'+items+'</select>'+btn('reset','Reset')+'</div><div class="row"><small>Assembled</small><input type="range" min="0" max="1" value="'+explode+'" step=".01" id="explode" aria-label="Separate the components"><small>Exploded</small></div></div><div class="gear" style="bottom:auto;top:15vh"><div id="parts">'+model(kind).parts.map((p,j)=>btn('part:'+j,p.title,part===j?'on':'')).join('')+'</div></div>'
  $('object').onchange=e=>{kind=e.target.value;resetCam();explode=0;layout()}
  $('explode').oninput=e=>{explode=+e.target.value;part=-1;dirty=true}
 }
@@ -185,10 +185,10 @@ function command(a){
   return
  }
  if(op==='view'){if(page==='hangar')craft=kind.slice(0,2);page='flight';view=q;inside=true;resetCam();layout();return}
- if(op==='part'){part=+q;explode=.78;layout();return}
+ if(op==='part'){part=part===+q?-1:+q;explode=part>=0?.78:0;zoom=1;layout();return}
  if(op==='chapter'){select(+q);return}
  if(op==='mode'){mode=+q;select(i);return}
- if(op==='home'){pending=false;page='home';sound.pause();layout();return}
+ if(op==='home'){if(location.hash)history.replaceState(null,'',location.pathname+location.search);pending=false;page='home';sound.pause();layout();return}
  if(op==='film'){filmPlay();return}
  if(op==='exitfilm'){exitFilm();return}
  if(op==='begin'){select(0,true);return}
@@ -320,6 +320,27 @@ function input(){
  for(let [j,a] of [[0,page==='home'?'begin':s.i===9&&s.run?'jump':'pause'],[9,'pause'],[3,'cockpit'],[2,s.i===13?(s.gear?'main':'drogue'):'assist'],[8,'abort']])if(b[j]&&!lastPad[j]&&(page==='flight'||a==='begin'))click(a)
  lastPad=b;return k
 }
+function radar(){
+ const g=$('radar').getContext('2d')
+ g.clearRect(0,0,300,335);g.save();g.translate(150,145)
+ g.fillStyle='rgba(6,10,13,.83)';g.strokeStyle='#c0c6c783';g.lineWidth=1.5
+ function ring(r,fill=false){g.beginPath();g.arc(0,0,r,0,TAU);if(fill)g.fill();g.stroke()}
+ function line(x,y,a,b){g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke()}
+ ring(137,true);g.strokeStyle='#b9cac94f';ring(78);ring(32);line(-127,0,127,0);line(0,-125,0,125)
+ g.textAlign='center';g.fillStyle='#eee';g.font='20px monospace'
+ if(!s.radar||s.radarDrop){g.fillText('NO RADAR',0,8);g.restore();return}
+ let r=Math.hypot(s.x,s.z),scale=104/Math.max(14,r*1.17)
+ let x=-s.x*scale,y=-s.z*scale
+ g.fillText('N',0,-109)
+ g.lineWidth=3.5;g.strokeStyle='#f2b768'
+ g.save();g.translate(x,y);ring(15);line(-22,0,-10,0);line(10,0,22,0);line(0,-22,0,-10);line(0,10,0,22);g.restore()
+ let v=clamp(23,0,95/Math.max(.05,Math.hypot(s.vx,s.vz)))
+ g.strokeStyle='#eeeeed';g.lineWidth=4;line(0,0,s.vx*v,s.vz*v)
+ g.save();g.rotate(s.yaw);g.beginPath();g.moveTo(0,-12);g.lineTo(8,9);g.lineTo(-8,9);g.closePath();g.fill();g.restore()
+ g.fillStyle='#0c1012ed';g.fillRect(-142,138,284,46);g.fillStyle='#ffd598'
+ g.fillText(s.contact?'CONTACT':(r>999?f(r/1000,2)+' km':f(r)+' m')+'  /  '+f(s.yaw/rad,0)+'°',0,168)
+ g.restore()
+}
 function drawFlight(W,H){
  if(inside&&view==='hardware'){
   let deck=craft+'deck'
@@ -329,7 +350,7 @@ function drawFlight(W,H){
  let i=s.i,brief=!session&&!inside&&!s.result,p=cameraPose(i,s,s.t)
  if(!inside&&s.i===10&&s.alt>310)p.at=[0,3.8,0];p.az+=az;p.el=clamp(p.el+el,-1.18,1.38)
  if(brief&&i!==9){
-  if(compact()&&height>610){p.shift=[0,.34];p.span*=i===0?2.36:1.55}
+  if(compact()&&height>610){p.shift=[0,.34];p.span*=i===0?2.36:1.38}
   else {p.shift=[.375,.04];p.span*=i===0?1.09:1.21}
  }else if(!inside&&i!==9){
   if(compact()){p.span*=i===0?1.1:1.12;p.shift=[0,.036]}
@@ -354,12 +375,12 @@ function drawFlight(W,H){
  let q1=$('landmark')
  if(q1){
    q1.hidden=true
-   if((i===7&&s.radar&&!s.radarDrop&&!s.abort)||i===11){
-    let u=i===7?[0,0,0]:[s.z/2,0,0]
+   if(i===11){
+    let u=[s.z/2,0,0]
     let [x,y]=z.point(u);x/=W;y/=H
-    if(i===7&&(y>.78||y<.12||x<.1||x>.9||s.alt>8)){x=.49+clamp(-s.x/80,-.29,.29);y=.59+clamp(-s.z/95,-.16,.14)}
+
     q1.style.left=x*100+'%';q1.style.top=y*100+'%';q1.hidden=false
-    q1.firstChild.textContent=i===7?(s.contact?'CONTACT':f(Math.hypot(s.x,s.z),1)+' m error'):f(Math.hypot(s.x,s.y),2)+' m offset'
+    q1.firstChild.textContent=f(Math.hypot(s.x,s.y),2)+' m offset'
    }
  }
 }
@@ -384,9 +405,9 @@ function hardwareMove(p){
 }
 function renderHangar(W,H){
  let p=model(kind).parts[part],shift=compact()?[0,.264]:[.18,.05],cam={az:.41+az,el:.088+el,shift}
- if(p){cam.at=p.center.map((v,j)=>v+p.offset[j]*explode);cam.span=Math.max(p.size*2.35,sizes[kind]*.22)}
- let r=render(ctx,W,H,s,{kind,explode,cam,zoom:zoom*(compact()?1.37:1),quality:quality?1:.86,move:hardwareMove})
- hardwarePick=kind.endsWith('deck')?r.pick:null
+ if(p){cam.at=p.center.map((v,j)=>v+p.offset[j]*explode);cam.span=Math.max(p.size*1.73,sizes[kind]*.029)}
+ let r=render(ctx,W,H,s,{kind,explode,cam,isolate:part,zoom:zoom*(compact()?1.37:1),quality:quality?1:.86,move:hardwareMove})
+ hardwarePick=kind.endsWith('deck')&&part<0?r.pick:null
 }
 function frame(now){
  requestAnimationFrame(frame)
@@ -416,7 +437,7 @@ function frame(now){
   let stamp=performance.now()
   drawFlight(w,h)
   if(quality===1&&s.run&&!photo&&performance.now()-stamp>67)capRate=.7
-  if($('read'))$('read').innerHTML=numbers(stats())
+  if($('read'))$('read').innerHTML=numbers(stats());if($('radar'))radar()
   if($('alarm'))$('alarm').textContent=s.radarDrop?'RADAR DATA':s.alarm?'PROG '+s.alarm:s.dry?'NO FUEL':s.contact?'CONTACT':!s.rcs?'RCS OFF':!s.run?'PAUSED':''
  }else if(page==='hangar')renderHangar(w,h)
  else if(page==='control'){ctx.clearRect(0,0,w,h);doControl()}

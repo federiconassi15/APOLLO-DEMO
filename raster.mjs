@@ -1,6 +1,6 @@
-import {M,T,I,Y,mm,unit,clamp,pt,dot,Mesh,screen,cos,sin,PI,rad,add,sub,mul} from './geometry.mjs'
-import {model,random} from './fleet.mjs'
-import {relief} from './relief.mjs'
+import {M,T,I,Y,mm,unit,clamp,pt,dot,Mesh,screen,cos,sin,PI,rad,add,sub,mul} from './geometry.mjs?v=35ae5a3b3ba0'
+import {model,random} from './fleet.mjs?v=35ae5a3b3ba0'
+import {relief} from './relief.mjs?v=35ae5a3b3ba0'
 export function groundMesh(x,z,quality=1){
  const g=new Mesh(),r=random(1776)
  g.part('soil','Mare Tranquillitatis','LROC DTM','soil')

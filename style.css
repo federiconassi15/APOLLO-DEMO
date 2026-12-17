@@ -247,3 +247,8 @@ kbd{font:13px var(--mono);background:#fff2;padding:4px 6px}
  .gear:not(.briefgear){bottom:calc(21vh + 54px)}
 }
 @media(max-height:610px){.gear:not(.briefgear){bottom:auto;max-width:118px}#hardware{display:none}}
+#radar{position:absolute;left:var(--g);top:32%;width:clamp(134px,13vw,199px);height:auto}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ #radar{width:min(28vw,126px);top:22%;left:3vw}
+}
+@media(max-height:610px){#radar{width:min(17vw,24vh);top:32%}}

@@ -1,7 +1,7 @@
-import {PI,TAU,sin,cos,clamp,smooth,mix,T,S,M,RY,RX,RZ,camera,screen,Y,O,I,add,mul,pt,rad,unit,pivot} from './geometry.mjs'
-import {random,model} from './fleet.mjs'
-import {groundMesh,Optics,shadow} from './raster.mjs'
-import {ground,duration} from './flight.mjs'
+import {PI,TAU,sin,cos,clamp,smooth,mix,T,S,M,RY,RX,RZ,camera,screen,Y,O,I,add,mul,pt,rad,unit,pivot} from './geometry.mjs?v=35ae5a3b3ba0'
+import {random,model} from './fleet.mjs?v=35ae5a3b3ba0'
+import {groundMesh,Optics,shadow} from './raster.mjs?v=35ae5a3b3ba0'
+import {ground,duration} from './flight.mjs?v=35ae5a3b3ba0'
 export function globe(make,maps,earth,N=1500,phase=.54){
  let c=make(N,N),ctx=c.getContext('2d'),im=ctx.createImageData(N,N),p=im.data
  let q=earth?maps.terre:maps.lune,f=maps.cloud
@@ -95,7 +95,9 @@ export function scene(make,images,res=1220){
   ctx.fillStyle='#020305';ctx.fillRect(0,0,W,H)
   if(k){
     gradient(['#090d10','#1b2022','#080a0b'])
-    draw(k,I,opt.explode||0,opt.move)
+    if(opt.isolate>=0){
+     let b=model(k);draw({...b,parts:[b.parts[opt.isolate]]},I,opt.explode||0,opt.move)
+    }else draw(k,I,opt.explode||0,opt.move)
   }else{
    if(opt.disc)disc(...opt.disc)
    else if(i===0&&f<.53){
@@ -114,7 +116,7 @@ export function scene(make,images,res=1220){
      ctx.fillStyle='#efdec25a';for(let j of dust){let y=(line+(1-line)*j[1])*H;ctx.fillRect(j[2]*W+sin(t+j[0])*15,y,j[3]*W*.024,1.3*j[1])}}
    }
    if(land&&!orbit){
-    let key=Math.round(cam.eye[0]/8)+','+Math.round(cam.eye[2]/8)+','+(res>1600)
+    let key=Math.round(cam.eye[0]/16)+','+Math.round(cam.eye[2]/16)+','+(res>1600)
     if(key!==lastKey){terrain=groundMesh(cam.eye[0],cam.eye[2],res>1600?2:1);lastKey=key}
     draw(terrain)
     const landAngle=-1.34
