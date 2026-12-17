@@ -28,10 +28,15 @@ export class Optics{
     this.im=this.ctx.createImageData(W,H);this.z=new Float32Array(W*H)
    }else{this.im.data.fill(0);this.z.fill(0)}
  }
+ pick(x,y){return this.partIndex?.[Math.floor(x)+this.w*Math.floor(y)]-1}
  draw(name,m=I,explode=0,move=null,shade=null){
    const b=typeof name==='string'?model(name):name,V=b.vertices,F=b.indices,cam=this.cam
    let sun=this.sun,eye=cam.n,p=this.p,h=this.h,w=this.w,fill=this.fill
+   this.partIndex=null
+   if(typeof name==='string'&&name.endsWith('deck'))this.partIndex=new Uint16Array(w*h)
+   let idx=0
    for(let part of b.parts){
+     this.activePart=++idx
      let a=m
      if(explode&&part.offset)a=mm(m,T(...part.offset.map(v=>v*explode)))
      if(move)a=mm(a,move(part)||I)
@@ -96,12 +101,12 @@ export class Optics{
          continue
        }
        if(zBuf[i]>q)continue
-       zBuf[i]=q
+       zBuf[i]=q;if(this.partIndex)this.partIndex[i]=this.activePart
        let f=1
        if(kind===9||kind===10){
         let X=(p[A+6]*s+p[B+6]*t+p[C+6]*r)/q,Z=(p[A+7]*s+p[B+7]*t+p[C+7]*r)/q
         if(kind===9){
-         let a=soil[(((X*1291|0)&2047)+(((Z*1602|0)&2047)<<11))*4]
+         let a=soil[((((X*1291+row*2.7)|0)&2047)+((((Z*1602+row*4.4)|0)&2047)<<11))*4]
          f=1+(a-127)*.0071
         }else{
          let a=soil[(((X*73|0)&2047)+(((Z*73|0)&2047)<<11))*4]

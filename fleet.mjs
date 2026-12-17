@@ -1,6 +1,7 @@
 import {Mesh,T,RY,RZ,RX,M,S,Y,Z,X,PI,TAU,cos,sin,both,colors,mul,add,mix} from './geometry.mjs'
 Object.assign(colors,{kapton:[.98,.59,.185,.27,9],foil:[.97,.78,.37,.31,9],blanket:[.18,.16,.135,.55,9],mylar:[.85,.85,.83,.26,9],ivory:[.87,.849,.796,.47,0],skin:[.68,.7,.73,.28,1],oxide:[.64,.129,.054,.78,0],port:[.042,.09,.112,.1,7],visor:[.84,.51,.10,.08,7],cork:[.43,.30,.21,.65,0]})
 export function random(seed=42){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
+import {buildCabin} from './cabin.mjs'
 const db={}
 export function model(id){
  if(db[id])return db[id]
@@ -24,7 +25,7 @@ export function model(id){
  function usa(x,y,z,w,h){
   for(let i=0;i<13;i++)B([x,y+h*(.5-(i+.5)/13),z],[w,h/13,.003],i%2?'white':'red')
   B([x-.29*w,y+.228*h,z+.008],[w*.42,h*.55,.01],'navy')
-  for(let i=0;i<6;i++)for(let j=0;j<5;j++)B([x+w*(-.464+i*.07),y+h*(.44-j*.108),z+.017],[.026*w,.031*h,.005],'white')
+  for(let j=0;j<9;j++)for(let i=0;i<6-j%2;i++)B([x+w*(-.464+i*.07+.035*(j%2)),y+h*(.468-j*.06),z+.017],[.019*w,.025*h,.005],'white')
  }
  function jet(x,y,z){
   B([x,y,z],[.34,.32,.34],'ivory')
@@ -67,7 +68,8 @@ export function model(id){
    g.lathe([a,b,0],Z,[[0,.03],[.022,.24],[.085,.414]],'ivory',20);rod([a,b,0],[a,b,.29],.018)
    rod([a,b,0],[-3.13,-5.58,0],.021)}
  }
- if(['lm','ascent','descent'].includes(id)){
+ if(id==='LMdeck'||id==='CMdeck')buildCabin(g,id.slice(0,2))
+ else if(['lm','ascent','descent'].includes(id)){
   if(id!=='ascent'){
    part('DPS • throttleable engine',-1.75,0,0,'base')
    nozzle([0,.46,0],.79,1.36);ring(.49,.785,'steel',.025)

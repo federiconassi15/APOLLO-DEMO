@@ -173,7 +173,7 @@ export function drawCabin(g,W,H,s,craft='LM',view='pilot'){
   rect(-7,-8,562,646,'#090a0a',18,'#111313',3)
   box(0,0,548,628,1,13);bolts(0,0,548,628,20,8)
   for(const x of [18,530])screw(x,355,7)
-  const ann=[['UPLINK ACTY',false],['NO ATT',!s.fdai],['STBY',false],['KEY REL',!!editing],['OPR ERR',c.err],['',false],['',false],['TEMP',false],['GIMBAL LOCK',Math.abs(s.pitch||0)>1.46],['PROG',!!s.alarm],['RESTART',!!s.alarm],['TRACKER',false],[lm?'ALT':'',lm&&!s.radar],[lm?'VEL':'',lm&&!s.radar]]
+  const ann=[['UPLINK ACTY',false],['NO ATT',!s.fdai],['STBY',false],['KEY REL',!!editing],['OPR ERR',c.err],['',false],['',false],['TEMP',false],['GIMBAL LOCK',Math.abs(s.pitch||0)>1.46],['PROG',!!s.alarm],['RESTART',!!s.alarm],['TRACKER',false],[lm?'ALT':'',lm&&(!s.radar||s.radarDrop)],[lm?'VEL':'',lm&&(!s.radar||s.radarDrop)]]
   rect(29,38,227,292,edge,8,'#a8a496',2)
   rect(35,44,215,280,'#52514c',4,'#1b1b19',1.7)
   ann.forEach(([q,b],i)=>{
@@ -499,7 +499,7 @@ export function drawCabin(g,W,H,s,craft='LM',view='pilot'){
   if(!s.fdai)label(-322,698,82,33,'OFF',true)
   hit(-404,592,246,247,'view:systems','Attitude and power systems')
   box(-147,591,166,250,lm?1:0)
-  const show=s.tapes&&(!lm||s.radar)
+  const show=s.tapes&&(!lm||s.radar&&!s.radarDrop)
   tape(-137,607,'ALT',(s.alt||0)*ft/(s.alt>3000?1000:1),s.alt>3000?'KFT':'FT',show)
   tape(-63,607,'RATE',(s.vy||0)*ft,'FT/S',show)
   hit(-145,592,163,247,'view:systems','Radar and tape meter power')

@@ -42,7 +42,7 @@ export function cameraPose(i,s,t){
   default:return {at:O,span:12,el:.15,az:0}
  }
 }
-export const sizes={lm:11,csm:14,cm:5.8,saturn:140,suit:2.55,tower:151,chute:81,ascent:6.3,descent:11,flag:3.4,lr:1.1,seis:2.6}
+export const sizes={LMdeck:1.55,CMdeck:1.55,lm:11,csm:14,cm:5.8,saturn:140,suit:2.55,tower:151,chute:81,ascent:6.3,descent:11,flag:3.4,lr:1.1,seis:2.6}
 export function scene(make,images,res=1220){
  let maps={},spheres={},rnd=random(),dust=Array.from({length:390},()=>[rnd()*TAU,rnd(),rnd(),rnd()])
  for(let n of ['terre','lune','cloud','soil']){
@@ -69,7 +69,8 @@ export function scene(make,images,res=1220){
    let aim=[sin(yaw)*cos(el),-sin(el),-cos(yaw)*cos(el)]
    Object.assign(p,{at:add(pos,aim),span:1.03,lens:1/1.03,el,az:-yaw,shift:[0,base&&view==='pilot'?.34:0]})
   }
-  p.span*=opt.zoom||1
+  if(walk||base)p.lens/=opt.zoom||1
+  else p.span*=opt.zoom||1
   if(!walk&&!base)p.span*=Math.max(1,(opt.fit||1.02)/ratio)
   const cam=camera(p,ratio)
   const w=Math.max(2,Math.floor(W*quality)),h=Math.max(2,Math.floor(H*quality))
@@ -102,7 +103,7 @@ export function scene(make,images,res=1220){
     gradient(['#101d2e','#516983','#cfa886','#483e33']);ctx.fillStyle='rgba(0,1,3,'+a+')';ctx.fillRect(0,0,W,H)
     sky=true
    }else if(i<=3)disc('earth',.67,1.998-.21*sin(.025*t),1.565,.38+.013*t,.78)
-   else if(i===4)disc('earth',.27-f*.09,.5,.24-f*.16,.41,.78)
+   else if(i===4)disc('earth',base?.43:.27-f*.09,base?.31:.5,.24-f*.16,.41,.78)
    else if(i===5||i===6||i===11||orbit)disc('moon',.7,1.78-(orbit?.24:0),1.36,-.4+.014*t,.46)
    else if(i===12)disc('earth',.73,.34,.071+.32*f*f,.24,.78)
    else if(i===13&&s.alt>26000)disc('earth',.43,2.38,1.96,.29,.78)
@@ -157,6 +158,13 @@ export function scene(make,images,res=1220){
   }
   raster.finish(ctx,W,H)
   if(walk){
+   if(s.alt<.22&&Math.hypot(s.vx,s.vz)>.3){
+    for(let [a,b,c] of dust.slice(0,142)){
+     let u=(t*1.35+c)%1,ox=s.x+sin(s.yaw)*1.38+u*.37*sin(a),oz=s.z-cos(s.yaw)*1.38+u*.37*cos(a)
+     let [x,y]=point([ox,ground(ox,oz)+.44*u*(1-u),oz])
+     ctx.fillStyle='rgba(204,199,187,'+(.55*(1-u))+')';ctx.fillRect(x,y,b*1.9+1,1.3)
+    }
+   }
    for(let o of s.footprints){
     let x=o.x+cos(o.a)*o.side*.109,z=o.z+sin(o.a)*o.side*.109,dx=x-s.x,dz=z-s.z
     if(dx*sin(s.yaw)-dz*cos(s.yaw)<.5)continue
@@ -166,7 +174,7 @@ export function scene(make,images,res=1220){
     }
    }
   }
-  if(!k&&i===0&&t>0&&f<.25){
+  if(!base&&!k&&i===0&&t>0&&f<.25){
     ctx.save();ctx.globalCompositeOperation='screen';for(let j=0;j<5;j++){let [x,y]=point(j===4?[0,0,0]:[3.64*sin(j*PI/2),0,3.64*cos(j*PI/2)]);flare(x,y,H*.38,'#ffb45282')
     for(let [a,b,c,d] of dust){
       let u=(t*.91+b+j*.23)%1
@@ -183,7 +191,7 @@ export function scene(make,images,res=1220){
      ctx.fillStyle='rgba(223,215,198,'+(.34*(1-u)*(1-s.alt/23))+')';ctx.fillRect(x,y,(1+c)*W*.0021,1)
     }
   }
-  ctx.restore();return {cam,point}
+  ctx.restore();return {cam,point,pick:(x,y)=>raster.pick(x*w/W,y*h/H)}
  }
  return render
 }

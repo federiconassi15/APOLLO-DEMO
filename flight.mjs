@@ -23,14 +23,28 @@ export const modes=['Assisted','Simulation','Historical']
 export const ground=(x,z)=>relief(x,z)
 const norm=(x,z)=>Math.hypot(x,z)
 const get=(k,a,b)=>Number(k[a]||0)-Number(k[b]||0)
+// Seconds since GET 102:42:15, target feet above the site and westward speed
+// in ft/s. Heights include interpolation between rounded crew calls. The
+// terminal reference extends below ground to avoid a guidance hover.
+export const approach=[[0,1780,125],[22,1040,99],[46,750,81],[56,600,74],[67,485,67],[91,300,47],[97,270,39],[112,250,19],[121,220,13],[129,200,11],[136,160,9],[145,120,9],[150,100,9],[159,75,6],[182,40,4],[186,30,4],[190,20,4],[199,10,1.3],[206,-.3,0]]
+const ranges=approach.map(()=>0)
+for(let j=approach.length-2;j>=0;j--){
+ let [a,h,v]=approach[j],[b,,w]=approach[j+1]
+ ranges[j]=ranges[j+1]+.5*(v+w)*(b-a)*.3048
+}
+function ref(t){
+ let j=0;while(j<approach.length-2&&approach[j+1][0]<t)j++
+ let [a,h,v]=approach[j],[b,k,w]=approach[j+1],f=clamp((t-a)/(b-a)),vx=mix(v,w,f)
+ return {y:mix(h,k,f)*.3048,dy:(k-h)*.3048/(b-a),vx:-vx*.3048,ax:(v-w)*.3048/(b-a),x:ranges[j]-.5*(v+vx)*.3048*(b-a)*f}
+}
 export function create(i=7,mode=0){
  let s={i,mode,met:chapter[i].met,t:0,run:false,result:'',reason:'',x:0,z:0,y:0,alt:0,vx:0,vz:0,vy:0,pitch:0,yaw:0,roll:0,wp:0,wr:0,wy:0,
  fuel:0,maxFuel:0,rcsFuel:112,throttle:0,alarm:'',program:i===7?'66':'00',engine:true,rcs:true,lights:true,radio:true,radar:true,contact:false,gear:0,focus:false,events:[],phase:0,items:[],footprints:[],assist:mode===0,bank:0,q:0,peak:0,heat:0,brake:false}
  if(i===7){
    let hist=mode===2
-   Object.assign(s,{x:hist?570:-13,z:hist?68:7,alt:hist?650:mode?150:92,vx:hist?-35:1.6,vz:hist?-2:-.55,vy:hist?-17:-3.2,roll:hist?-.19:0,
-    met:chapter[8].met-(hist?145:mode?82:55),program:hist?'64':'66',fuel:hist?1150:mode?770:620,throttle:.27,auto:hist,trim:0})
- }else if(i===9)Object.assign(s,{x:-5,z:5,yaw:.77,run:false})
+   Object.assign(s,{x:hist?ranges[0]:-13,z:hist?78:7,alt:hist?1780*.3048:mode?150:92,vx:hist?-125*.3048:1.6,vz:hist?-.6:-.55,vy:hist?-10.5:-3.2,roll:hist?-.19:0,
+    met:chapter[8].met-(hist?205:mode?82:55),program:hist?'64':'66',fuel:hist?1090:mode?770:620,throttle:.27,auto:hist,trim:0})
+ }else if(i===9)Object.assign(s,{x:-8.6,z:8.2,yaw:.79,look:.12,run:false})
  else if(i===10)Object.assign(s,{fuel:2353,throttle:1,program:'12',target:0})
  else if(i===11)Object.assign(s,{x:1.65,y:-1.1,z:24,vx:0,vy:0,vz:-.21,yaw:.07,fuel:100,alt:111000,program:'34'})
  else if(i===13)Object.assign(s,{alt:121920,vy:-1250,vx:10950,fuel:38,bank:48,program:'61'})
@@ -44,10 +58,10 @@ export function start(s){if(s.result)return;s.run=true;log(s,chapter[s.i].action
 function end(s,result,reason){s.result=result;s.reason=reason;s.run=false;log(s,result+' · '+reason)}
 export function act(s,a){
  if(a==='abort'&&[7,10,11].includes(s.i)&&!s.result){
-   s.run=true;s.abort=true;s.engine=true;s.auto=false;s.atAbort=s.t;s.phase=1;s.throttle=1;s.savedFuel=s.fuel;s.fuel=s.i===11?s.fuel:2180;log(s,'Abort command accepted');return
+   if(s.abort)return;s.run=true;s.abort=true;s.engine=true;s.auto=false;s.atAbort=s.t;s.phase=1;s.throttle=1;s.savedFuel=s.fuel;s.fuel=s.i===11?s.fuel:2180;log(s,'Abort command accepted');return
  }
- if(a==='manual'){s.auto=false;s.assist=false;s.trim=0;s.program='66';s.mode=1;log(s,'Manual control')}
- if(a==='assist'){s.auto=false;s.assist=true;s.trim=0;s.program='66';s.mode=0;log(s,'Rate damping active')}
+ if(a==='manual'){s.auto=false;s.radarDrop=false;s.assist=false;s.trim=0;s.program='66';s.mode=1;log(s,'Manual control')}
+ if(a==='assist'){s.auto=false;s.radarDrop=false;s.assist=true;s.trim=0;s.program='66';s.mode=0;log(s,'Rate damping active')}
  if(a==='drogue'||a==='main'){
    let main=a==='main'
    if(s.i!==13||s.result||s.gear===(main?2:1)||(!main&&s.gear))return
@@ -57,13 +71,14 @@ export function act(s,a){
  if(a==='jump'&&s.i===9&&s.alt<.04)s.vy=1.65
  if(['flag','lr','seis','sample'].includes(a)&&s.i===9){
    if(s.items.some(r=>r.type===a))return 'Already logged'
-   const x=s.x+1.5*sin(s.yaw),z=s.z-1.5*cos(s.yaw)
+   const x=s.x+2.6*sin(s.yaw),z=s.z-2.6*cos(s.yaw)
    if(norm(x,z)<4||s.items.some(r=>norm(x-r.x,z-r.z)<1))return 'Find clear ground outside the landing gear'
    s.items.push({type:a,x,z});log(s,({flag:'Flag deployed',lr:'Laser reflector placed',seis:'Seismometer placed',sample:'Contingency sample sealed'})[a])
    return s.events[0].msg
  }
 }
 function attitude(s,k,h){
+ s.jet=0
  let roll=get(k,'roll+','roll-'),pitch=get(k,'pitch+','pitch-'),yaw=get(k,'yaw+','yaw-')
  let tx=get(k,'right','left'),tz=get(k,'back','forward')
  let x=cos(s.yaw)*tx-sin(s.yaw)*tz,z=sin(s.yaw)*tx+cos(s.yaw)*tz
@@ -71,18 +86,18 @@ function attitude(s,k,h){
  if(s.rcs&&s.rcsFuel>0){
    if(s.assist||s.auto){
      if(tx||tz)s.focus=true
-     let t=s.auto?Math.max(3,145-s.t):clamp(s.alt*.4,5,20)
+     let t=s.auto?Math.max(3,205-s.t):clamp(s.alt*.4,5,20)
      let stop=(x,v)=>(-x/t-v)*2.1/t
      ax=clamp(s.focus?x*1.35-s.vx*.48:stop(s.x,s.vx),-.78,.78)
      if(s.auto)t=clamp(t*.24,3,18);az=clamp(s.focus?z*1.35-s.vz*.48:stop(s.z,s.vz),-.78,.78)
-     if(s.auto){ax=clamp((s.vx*s.vx/(2*Math.max(s.x,1)))*.95-.03,.01,1.25);if(s.x<22||s.vx>0)ax=clamp(-s.x*.027-s.vx*.4,-.52,.62)}
+     if(s.auto){let p=ref(s.t+1.3);ax=clamp(p.ax+(p.vx-s.vx)*.37+(p.x-s.x)*.026,-.62,.92);az=clamp((78*(1-smooth(s.t,10,159))-s.z)*.015-.23*s.vz,-.24,.24)}
      roll=clamp((-ax/1.82+roll*.23-s.roll)*6-s.wr*4,-1,1)
      pitch=clamp((az/1.82+pitch*.23-s.pitch)*6-s.wp*4,-1,1)
      yaw=clamp(yaw-s.wy*3,-1,1)
    }
    if(k.brake){roll=clamp(-s.wr*14,-1,1);yaw=clamp(-s.wy*14,-1,1);pitch=clamp(-s.wp*14,-1,1)}
-   s.wr+=roll*h*.61;s.wp+=pitch*h*.61;s.wy+=yaw*h*.47
-   s.rcsFuel-=h*.16*(Math.abs(tx)+Math.abs(tz)+.5*(Math.abs(roll)+Math.abs(pitch)+Math.abs(yaw)))
+   s.jet=Math.max(Math.abs(tx),Math.abs(tz),Math.abs(roll),Math.abs(pitch),Math.abs(yaw));s.wr+=roll*h*.61;s.wp+=pitch*h*.61;s.wy+=yaw*h*.47
+   s.rcsFuel=Math.max(0,s.rcsFuel-h*.16*(Math.abs(tx)+Math.abs(tz)+.5*(Math.abs(roll)+Math.abs(pitch)+Math.abs(yaw))))
    s.vx+=h*x*.12;s.vz+=h*z*.12
  }
  s.yaw+=s.wy*h;s.roll+=s.wr*h;s.pitch+=s.wp*h
@@ -90,13 +105,16 @@ function attitude(s,k,h){
 function descent(s,k,h){
  const thrust=s.abort?15600:45040, mass=(s.abort?2360:6720)+s.fuel+s.rcsFuel
  if(s.auto){
-  for(let [t,a] of [[11,'1201'],[31,'1202']])if(s.t-h<t&&s.t>=t){s.alarm=a;log(s,'Program alarm '+a+' · executive overflow')}
-  if(s.t>=66&&s.program==='64'){s.program='66';log(s,'P66 · rate of descent')}
+  for(let [t,a] of [[3,'1201'],[28,'1202'],[43,'1202']])if(s.t-h<t&&s.t>=t){s.alarm=a;log(s,'Program alarm '+a+' · executive overflow')}
+  for(let [t,valid] of [[116,false],[126,true],[164,false],[168,true]])if(s.t-h<t&&s.t>=t){s.radarDrop=!valid;log(s,valid?'Radar data valid':'Radar data invalid')}
+  if(s.t>=133&&s.t-h<133)log(s,'Low-level sensor')
+  if(s.t>=67&&s.program==='64'){s.program='66';log(s,'P66 · rate of descent')}
  }
  attitude(s,k,h)
  let key=get(k,'throttle+','throttle-'),up=cos(s.roll)*cos(s.pitch)
  if(s.assist||s.auto){
-   let v=s.auto?-Math.max(.49,Math.min(16.5,s.alt*2.1/Math.max(3,150-s.t))):-clamp(.42+Math.sqrt(s.alt)*.43,.45,4.7)
+   let p=s.auto?ref(s.t):null
+   let v=s.auto?clamp(p.dy+(p.y-s.y)*.385,-12,-.32):-clamp(.42+Math.sqrt(s.alt)*.43,.45,4.7)
    s.trim=key?key*6:s.trim*Math.exp(-h*4.5)
    s.throttle=clamp((G+clamp((v+s.trim-s.vy)*1.25,-1.62,3))*mass/(thrust*Math.max(.2,up)))
  }else s.throttle=clamp(s.throttle+h*key*.25)
@@ -105,10 +123,12 @@ function descent(s,k,h){
  s.fuel=Math.max(0,s.fuel-h*f/(311*9.80665))
  if(!s.fuel&&!s.dry){log(s,'Descent propellant exhausted');s.dry=true}
  s.ax=-sin(s.roll)*f/mass;s.az=cos(s.roll)*sin(s.pitch)*f/mass
+ if(!s.assist&&!s.auto){let a=s.ax,b=s.az;s.ax=cos(s.yaw)*a-sin(s.yaw)*b;s.az=sin(s.yaw)*a+cos(s.yaw)*b}
  s.vx+=h*s.ax;s.vz+=h*s.az;s.vy+=h*(up*f/mass-MU/((R+s.alt)**2))
  s.x+=h*s.vx;s.z+=h*s.vz;s.y+=h*s.vy
  let a=ground(s.x,s.z)
  s.alt=s.y-a
+ if(s.alt>5000&&!s.abort){end(s,"Climb limit","Outside the final descent training area");return}
  if(s.abort&&s.t-s.atAbort>10){end(s,'Abort','Ascent stage separated • climb initiated');return}
  if(s.alt<6){
    let lo=1e6,hi=-1e6
@@ -124,10 +144,10 @@ function descent(s,k,h){
 function dock(s,k,h){
  let tx=get(k,'right','left'),ty=get(k,'throttle+','throttle-'),tz=get(k,'back','forward'),spin=get(k,'yaw+','yaw-')
  const n=Math.sqrt(MU/(R+111000)**3)
- if(s.abort)tz=1
- if(k.brake||s.autoDock){tx=clamp(-s.vx*8-(s.autoDock?s.x*1.5:0),-1,1);ty=clamp(-s.vy*8-(s.autoDock?s.y*1.5:0),-1,1);spin=clamp(-s.yaw*6-s.wy*8,-1,1);tz=clamp((s.autoDock?-clamp(s.z*.13,.09,.65):0)*5-s.vz*5,-1,1)}
+ if(s.abort)tz=1;s.jet=0
+ if(k.brake||s.autoDock&&!s.abort){tx=clamp(-s.vx*8-(s.autoDock?s.x*1.5:0),-1,1);ty=clamp(-s.vy*8-(s.autoDock?s.y*1.5:0),-1,1);spin=clamp(-s.yaw*6-s.wy*8,-1,1);tz=clamp((s.autoDock?-clamp(s.z*.13,.09,.65):0)*5-s.vz*5,-1,1)}
  if(s.rcs&&s.fuel>0){
-   s.vx+=tx*.24*h;s.vy+=ty*.24*h;s.vz+=tz*.24*h;s.wy+=spin*.25*h
+   s.jet=Math.abs(tx)+Math.abs(ty)+Math.abs(tz)+Math.abs(spin);s.vx+=tx*.24*h;s.vy+=ty*.24*h;s.vz+=tz*.24*h;s.wy+=spin*.25*h
    s.fuel=Math.max(0,s.fuel-.34*h*(Math.abs(tx)+Math.abs(ty)+Math.abs(tz)+Math.abs(spin)))
  }
  s.vx+=h*(-n*n*s.x);s.vy+=h*(3*n*n*s.y+2*n*s.vz);s.vz-=2*n*h*s.vy
@@ -180,7 +200,7 @@ function walk(s,k,h){
   s.footprints.push({x:s.x,z:s.z,a:s.yaw,side:s.stepSide=s.stepSide===1?-1:1,t:s.t});if(s.footprints.length>160)s.footprints.shift()
  }
 }
-export const duration=[32,19,21,20,27,19,16,145,12,42,455,65,21,730,18]
+export const duration=[32,19,21,20,27,19,16,205,12,42,455,65,21,730,18]
 function story(s,h){
  let i=s.i,p=clamp(s.t/duration[i]),f=smooth(p)
  s.met=mix(chapter[i].met,chapter[i+1]?.met||chapter[i].met+240,p)

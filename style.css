@@ -21,7 +21,7 @@ h3{font-size:22px;font-weight:400;letter-spacing:-.03em}
 p{max-width:48ch;color:#d4d7da;margin:15px 0;line-height:1.55}
 #sky,#screen,#app,#sheet,#player{position:fixed;inset:0;width:100%;height:100%}
 #sky{background:#010101 url('assets/archive/as11-44-6552.jpg') no-repeat calc(50% + 20vw) calc(38vh - 30.8vw);background-size:95vw auto}
-#sky:after{content:'';position:absolute;inset:0;background:linear-gradient(to right,#010101 0%,#010101 21%,#03030299 36%,transparent 60%),linear-gradient(transparent 62%,#02030366 78%,#030405f0)}
+#sky:after{content:'';position:absolute;inset:0;background:linear-gradient(to right,#010101 0%,#010101 24%,#03030299 36%,transparent 60%),linear-gradient(transparent 62%,#02030366 78%,#030405f0)}
 #screen{touch-action:none;cursor:grab}
 #app{pointer-events:none;user-select:none;display:flex;flex-direction:column;justify-content:space-between}
 header,.right,nav,#brand,.cta,.row,.stack,.railtitle,.actions,.menu,#sound,.tools{display:flex;align-items:center}
@@ -230,3 +230,20 @@ kbd{font:13px var(--mono);background:#fff2;padding:4px 6px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+#buffering{position:absolute;color:var(--a);z-index:2;pointer-events:none}
+#sky:after{background:linear-gradient(to right,#010101 0%,#010101 23%,#03030299 36%,transparent 60%),linear-gradient(transparent 62%,#02030366 78%,#030405f0)}
+#hardware{position:absolute;left:var(--g);top:13vh;background:#050709c9;color:#fff;padding:6px 12px}
+#hardware p{font-size:14px;margin:4px 0}
+#hardware span{font:13px var(--mono);color:var(--a)}
+#hardware .meta{font-size:12px}
+#read .stat{min-width:72px}
+@media(min-width:1000px){#strip .cocktools{margin:auto}}
+@media(max-width:940px){.flight #read{background:linear-gradient(90deg,#0009,#0003);padding:10px;margin-left:-9px}.gear:not(.briefgear){max-width:96vw}}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ #sky:after{background:linear-gradient(#0005,transparent 25%,#0008 58%,#010202db)}
+ #home[hidden]~#rail .railtitle #scrub{display:none}
+ #home[hidden]~#rail .railtitle button{letter-spacing:0;font-size:10px}
+ #hardware{top:10vh}
+ .gear:not(.briefgear){bottom:calc(21vh + 54px)}
+}
+@media(max-height:610px){.gear:not(.briefgear){bottom:auto;max-width:118px}#hardware{display:none}}
