@@ -1,0 +1,14 @@
+{
+ "name":"fed-004-one-small-step",
+ "version":"1.0.0",
+ "private":true,
+ "type":"module",
+ "scripts":{
+  "test":"node --test tests/*.test.mjs",
+  "decks":"mkdir -p work && node tests/cabin.mjs",
+  "models":"node scripts/export.mjs",
+  "offline":"node scripts/offline.mjs",
+  "pages":"node scripts/pages.mjs"
+ },
+ "devDependencies":{"@napi-rs/canvas":"0.1.100"}
+}

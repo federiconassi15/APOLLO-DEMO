@@ -1,0 +1,7 @@
+work/
+dist/
+.openai/
+delivery/
+site/assets/film.mp4
+node_modules/
+*.blend1
