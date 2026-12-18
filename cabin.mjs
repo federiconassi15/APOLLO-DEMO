@@ -583,6 +583,8 @@ export function drawCabin(g,W,H,s,craft='LM',view='pilot'){
   rs()
  }
  sv();g.lineJoin='round'
+ if(view==='faces'){mm(800,-510);board();rs();return hits.reverse()}
+ if(view==='readouts'){dsky(false);rs();return hits.reverse()}
  if(view==='dsky'||view==='systems'){
   focusDeck()
   if(!s.lights)rect(0,0,W,H,'#21150651')

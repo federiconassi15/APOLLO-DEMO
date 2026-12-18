@@ -1,23 +1,25 @@
-import {M,T,I,Y,mm,unit,clamp,pt,dot,Mesh,screen,cos,sin,PI,rad,add,sub,mul} from './geometry.mjs?v=35ae5a3b3ba0'
-import {model,random} from './fleet.mjs?v=35ae5a3b3ba0'
-import {relief} from './relief.mjs?v=35ae5a3b3ba0'
+import {M,T,I,Y,mm,unit,clamp,pt,dot,Mesh,screen,cos,sin,PI,rad,add,sub,mul} from './geometry.mjs?v=fcbc3a8bcb12'
+import {model,random} from './fleet.mjs?v=fcbc3a8bcb12'
+import {relief} from './relief.mjs?v=fcbc3a8bcb12'
 export function groundMesh(x,z,quality=1){
  const g=new Mesh(),r=random(1776)
  g.part('soil','Mare Tranquillitatis','LROC DTM','soil')
- let n=quality>1?160:96
+ let n=quality>1?174:116
  let u0=Math.round(x/8)*8,w0=Math.round(z/8)*8
  const fs=(u)=>u*(17+122*u*u+1630*u**10)
  g.patch(n,n,(u,v)=>{let a=u0+fs(2*u-1),b=w0+fs(2*v-1),r=Math.hypot(a,b);return [a,relief(a,b)+clamp((r-630)/580)*(sin(.009*a+.012*b)*6+cos(.015*b-.024*a)*4+sin(.019*b+.064*a)*3),b]},[.67,.66,.635,.7,10])
  g.part('ejecta','Ejecta fragments','Sub-grid scatter','rock')
- for(let j=0;j<620;j++){
-   let x=Math.floor(u0/32)*32+(r()-.5)*95,z=Math.floor(w0/32)*32+(r()-.5)*95,d=r()**5*.23+.024
+ for(let j=0;j<1150;j++){
+   let x=Math.floor(u0/32)*32+(r()-.5)*95,z=Math.floor(w0/32)*32+(r()-.5)*95,d=r()**7*.31+.021
    let y=relief(x,z)
-   g.patch(5,2,(u,v)=>[x+d*cos(6.283*u)*(1-.91*v),y+d*(v-.25)*(r()*.36+.68),z+d*sin(6.283*u)*(1-.9*v)],j%2?[.48,.46,.44,.7,2]:[.34,.32,.29,.7,2],true)
+   g.patch(6,3,(u,v)=>[x+d*cos(6.283*u)*(1-.91*v),y+d*(v-.25)*(r()*.36+.68),z+d*sin(6.283*u)*(1-.9*v)],j%2?[.48,.46,.44,.7,2]:[.34,.32,.29,.7,2],true)
  }
  return g.finish()
 }
 export class Optics{
- constructor(make,soil){
+ constructor(make,soil,field,plain){
+   this.plain=plain
+   this.field=field
    this.buffer=make(8,8);this.ctx=this.buffer.getContext('2d');this.soil=soil
    this.p=new Float32Array(2e6);this.stride=8;this.useDepth=true
  }
@@ -59,10 +61,10 @@ export class Optics{
        let high=2*front*di-(sun[0]*eye[0]+sun[1]*eye[1]+sun[2]*eye[2])
        let step=2*front*u-eye[1],metal=kind===1||kind===9
        let shine=Math.max(0,high),edge=1-Math.abs(front)
-       let lit=fill+.868*Math.sqrt(Math.max(0,di))+.039*u,glow=0,cold=.017
+       let lit=fill*.77+1.079*Math.sqrt(Math.max(0,di))+.047*u,glow=0,cold=.008
        if(metal||kind===7){
          let horizon=Math.max(0,1-Math.abs(step+.38)*1.32)
-         lit=lit*(kind===7?.42:.813)+.19*horizon+.088*(u+.3)
+         lit=lit*(kind===7?.38:kind===9?.677:.81)+.23*horizon+.08*(u+.3)
          glow=.055*edge*edge+(kind===9?.91:.52)*shine**21+.091*Math.max(0,1-Math.abs(step+.54)*11)
          cold+=.042*horizon
          if(kind===7){lit=.115+.47*horizon+.25*Math.max(0,di);glow+=.15*edge+.41*shine**55}
@@ -73,7 +75,7 @@ export class Optics{
        p[j+3]=255*(V[k+6]*lit*1.024+glow)
        p[j+4]=255*(V[k+7]*lit+glow+cold*.31)
        p[j+5]=255*(V[k+8]*lit+glow+cold)
-       p[j+6]=x/D;p[j+7]=z/D
+       p[j+6]=(kind===9?x+y*.71:x)/D;p[j+7]=(kind===9?z-y*.49:z)/D
      }
      for(let k=part.start;k<part.start+part.count;k+=3)this.triangle(F[k]*8,F[k+1]*8,F[k+2]*8,shade?-1:V[F[k]*13+10])
    }
@@ -106,12 +108,28 @@ export class Optics{
        if(kind===9||kind===10){
         let X=(p[A+6]*s+p[B+6]*t+p[C+6]*r)/q,Z=(p[A+7]*s+p[B+7]*t+p[C+7]*r)/q
         if(kind===9){
-         let a=soil[((((X*1291+row*2.7)|0)&2047)+((((Z*1602+row*4.4)|0)&2047)<<11))*4]
-         f=1+(a-127)*.0071
+         let a=soil[((((X*291)|0)&2047)+((((Z*362)|0)&2047)<<11))*4]
+         f=.988+(a-127)*.0053*Math.min(1,13*q)
         }else{
          let a=soil[(((X*73|0)&2047)+(((Z*73|0)&2047)<<11))*4]
          let b=soil[(((X*9|0)&2047)+(((Z*9|0)&2047)<<11))*4]
-         let c=soil[(((X*2|0)&2047)+(((Z*2|0)&2047)<<11))*4]; f=.965+(b-127)*.0034+(c-127)*.00143+(a-127)*.0046*Math.min(1,38*q)
+         let c=soil[(((X*2|0)&2047)+(((Z*2|0)&2047)<<11))*4]
+         f=.92+(b-127)*.0024+(c-127)*.00143+(a-127)*.0032*Math.min(1,38*q)
+         const t=Math.max(Math.abs(X),Math.abs(Z))
+         if(t<222&&this.plain){
+          const u=X*(2048/448)+1023.5,v=Z*(2048/448)+1023.5,ix=u|0,iy=v|0,S=this.plain
+          const j=(ix+(iy<<11))*4,du=u-ix,dv=v-iy
+          const al=(S[j]*(1-du)+S[j+4]*du)*(1-dv)+(S[j+8192]*(1-du)+S[j+8196]*du)*dv
+          const mix=Math.min(1,(222-t)/40)
+          f=f*(1-mix)+mix*(.042+al*.0081)*(1+(b-127)*.0015)
+         }
+         if(t<27.9&&this.field){
+          const u=X*36.571428+1023.5,v=Z*36.571428+1023.5,ix=u|0,iy=v|0,S=this.field
+          const j=(ix+(iy<<11))*4,du=u-ix,dv=v-iy
+          const al=(S[j]*(1-du)+S[j+4]*du)*(1-dv)+(S[j+8192]*(1-du)+S[j+8196]*du)*dv
+          const mix=Math.min(1,(27.9-t)/6)
+          f=f*(1-mix)+mix*(.041+al*.0081)*(1+(a-127)*.002)
+         }
         }
        }
        pix[j]=(s*p[A+3]+t*p[B+3]+r*p[C+3])*f

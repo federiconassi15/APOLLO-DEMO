@@ -1,7 +1,7 @@
-import {PI,TAU,sin,cos,clamp,smooth,mix,T,S,M,RY,RX,RZ,camera,screen,Y,O,I,add,mul,pt,rad,unit,pivot} from './geometry.mjs?v=35ae5a3b3ba0'
-import {random,model} from './fleet.mjs?v=35ae5a3b3ba0'
-import {groundMesh,Optics,shadow} from './raster.mjs?v=35ae5a3b3ba0'
-import {ground,duration} from './flight.mjs?v=35ae5a3b3ba0'
+import {PI,TAU,sin,cos,clamp,smooth,mix,T,S,M,mm,RY,RX,RZ,camera,screen,Y,O,I,add,mul,pt,rad,unit,pivot} from './geometry.mjs?v=fcbc3a8bcb12'
+import {random,model} from './fleet.mjs?v=fcbc3a8bcb12'
+import {groundMesh,Optics,shadow} from './raster.mjs?v=fcbc3a8bcb12'
+import {ground,duration} from './flight.mjs?v=fcbc3a8bcb12'
 export function globe(make,maps,earth,N=1500,phase=.54){
  let c=make(N,N),ctx=c.getContext('2d'),im=ctx.createImageData(N,N),p=im.data
  let q=earth?maps.terre:maps.lune,f=maps.cloud
@@ -32,7 +32,7 @@ export function globe(make,maps,earth,N=1500,phase=.54){
 export function cameraPose(i,s,t){
  const a=t*.033
  switch(i){
-  case 0:return {az:-.63,el:-.14,at:[0,54,0],span:140,lens:1.75}
+  case 0:return {az:-.63,el:-.14,at:[0,t<8?54:45,0],span:t<8?140:48,lens:1.75}
   case 1:case 2:return {az:.32+a,el:.25,at:[0,14,0],span:33,lens:2}
   case 3:return {az:-.14+a,el:.1,at:[0,0,0],span:24,lens:1.7}
   case 4:case 5:case 6:case 12:return {az:.51+a,el:.15,at:[0,0,0],span:i===6?19:17,lens:2}
@@ -44,12 +44,13 @@ export function cameraPose(i,s,t){
 }
 export const sizes={LMdeck:1.55,CMdeck:1.55,lm:11,csm:14,cm:5.8,saturn:140,suit:2.55,tower:151,chute:81,ascent:6.3,descent:11,flag:3.4,lr:1.1,seis:2.6}
 export function scene(make,images,res=1220){
- let maps={},spheres={},rnd=random(),dust=Array.from({length:390},()=>[rnd()*TAU,rnd(),rnd(),rnd()])
- for(let n of ['terre','lune','cloud','soil']){
+ let maps={},spheres={},glows={},rnd=random(),dust=Array.from({length:390},()=>[rnd()*TAU,rnd(),rnd(),rnd()])
+ for(let n of ['terre','lune','cloud','soil','field','plain']){
+   if(!images[n])continue
    let img=images[n],q=make(img.width,img.height),cx=q.getContext('2d')
    cx.drawImage(img,0,0);maps[n]=cx.getImageData(0,0,img.width,img.height).data
  }
- let raster=new Optics(make,maps.soil),terrain,lastKey
+ let raster=new Optics(make,maps.soil,maps.field,maps.plain),terrain,lastKey
  function render(ctx,W,H,s,opt={}){
   const i=s.i,t=opt.t??s.t,ratio=W/H,f=clamp(t/duration[i]),k=opt.kind,quality=opt.quality||1,base=opt.inside,view=opt.view
   const p={...cameraPose(i,s,t),...opt.cam}
@@ -74,7 +75,7 @@ export function scene(make,images,res=1220){
   if(!walk&&!base)p.span*=Math.max(1,(opt.fit||1.02)/ratio)
   const cam=camera(p,ratio)
   const w=Math.max(2,Math.floor(W*quality)),h=Math.max(2,Math.floor(H*quality))
-  raster.begin(cam,w,h,sun,k?.29:i===0?.36:land?.195:.147)
+  raster.begin(cam,w,h,sun,k?.29:i===0?.29:land?.244:.149)
   ctx.save()
   function disc(type,cx,cy,r,angle=0,phase=.54){
    let name=type+phase
@@ -89,9 +90,19 @@ export function scene(make,images,res=1220){
    ctx.drawImage(spheres[name],-R,-R,2*R,2*R);ctx.restore()
   }
   function gradient(c){let a=ctx.createLinearGradient(0,0,0,H);c.forEach((v,j)=>a.addColorStop(j/(c.length-1),v));ctx.fillStyle=a;ctx.fillRect(0,0,W,H)}
-  function flare(x,y,r,c){let a=ctx.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,c);a.addColorStop(1,'#ffb05f00');ctx.fillStyle=a;ctx.fillRect(x-r,y-r,2*r,2*r)}
+  function flare(x,y,r,c){
+   if(!glows[c]){
+    let q=glows[c]=make(96,96),g=q.getContext('2d'),a=g.createRadialGradient(48,48,0,48,48,48)
+    a.addColorStop(0,c);a.addColorStop(1,'#ffb05f00');g.fillStyle=a;g.fillRect(0,0,96,96)
+   }
+   ctx.drawImage(glows[c],x-r,y-r,2*r,2*r)
+  }
   function point(v){let q=screen(cam,v);return [q[0]*W,q[1]*H]}
   function draw(name,m=I,e=0,fun=null,sh=false){raster.draw(name,m,e,fun,sh?shadow(groundY,sun):null)}
+  function stack(matrix){
+   draw('adapter',matrix)
+   draw('csm',mm(matrix,T(0,29.87,0)))
+  }
   ctx.fillStyle='#020305';ctx.fillRect(0,0,W,H)
   if(k){
     gradient(['#090d10','#1b2022','#080a0b'])
@@ -100,13 +111,42 @@ export function scene(make,images,res=1220){
     }else draw(k,I,opt.explode||0,opt.move)
   }else{
    if(opt.disc)disc(...opt.disc)
-   else if(i===0&&f<.53){
-    let a=smooth(f,.09,.55)
-    gradient(['#101d2e','#516983','#cfa886','#483e33']);ctx.fillStyle='rgba(0,1,3,'+a+')';ctx.fillRect(0,0,W,H)
+   else if(i===0&&f<.25){
+    gradient(['#254c75','#6596bf','#bbcccf','#f4e3cc'])
+    const t0=smooth(f,.04,.25)
+    ctx.save()
+    ctx.globalAlpha=.16*(1-t0)
+    if(images.cloud)ctx.drawImage(images.cloud,0,-H*.1+H*.41*t0,W,H*.95)
+    ctx.restore()
+    flare(W*.76,H*.29,H*.92,'#ffecbb5e')
+    ctx.fillStyle='rgba(0,12,30,'+(t0*.77)+')';ctx.fillRect(0,0,W,H)
     sky=true
-   }else if(i<=3)disc('earth',.67,1.998-.21*sin(.025*t),1.565,.38+.013*t,.78)
+   }else if((i<=3||i===13&&s.alt>26000)&&images.limb){
+    let ascent=i===0?smooth(f,.25,.90):1
+    let heating=i===13?clamp(1-(s.alt-26000)/95920):0
+    let w=Math.max(W*1.24,H*2.15)*(1+.74*(1-ascent)+heating*.61)
+    if(i===0)gradient(['#040911','#0f283f','#255483'])
+    ctx.save()
+    ctx.globalAlpha=.72+.28*ascent
+    ctx.drawImage(images.limb,(W-w)*.5+sin(t*.011)*w*.07,H*(.13-.45*heating-.25*(1-ascent)),w,w*.5625)
+    ctx.restore()
+   }
+   else if(i<=3)disc('earth',.67,1.998-.21*sin(.025*t),1.565,.38+.013*t,.78)
+   else if(i===4&&images.ocean){
+    const l=Math.min(W*.78,H*(base?.79:1.1-f*.62))
+    ctx.drawImage(images.ocean,W*(base?.46:.225)-l*.5,.352*H-l*.5,l,l)
+   }
+   else if((i===5||i===6||i===11||orbit)&&images.mare){
+    let w=Math.max(1.47*W,1.92*H)
+    ctx.save();ctx.translate(.5*W,H*.453);ctx.rotate(-.132)
+    ctx.globalAlpha=.73;ctx.drawImage(images.mare,-w*(.57-.057*sin(.051*t)),0,w,w);ctx.restore()
+   }
    else if(i===4)disc('earth',base?.43:.27-f*.09,base?.31:.5,.24-f*.16,.41,.78)
    else if(i===5||i===6||i===11||orbit)disc('moon',.7,1.78-(orbit?.24:0),1.36,-.4+.014*t,.46)
+   else if(i===12&&images.ocean){
+    const l=H*(.28+1.12*f*f)
+    ctx.drawImage(images.ocean,.76*W-l*.5,.31*H-l*.5,l,l)
+   }
    else if(i===12)disc('earth',.73,.34,.071+.32*f*f,.24,.78)
    else if(i===13&&s.alt>26000)disc('earth',.43,2.38,1.96,.29,.78)
    else if(i===13||i===14){
@@ -117,7 +157,7 @@ export function scene(make,images,res=1220){
    }
    if(land&&!orbit){
     let key=Math.round(cam.eye[0]/16)+','+Math.round(cam.eye[2]/16)+','+(res>1600)
-    if(key!==lastKey){terrain=groundMesh(cam.eye[0],cam.eye[2],res>1600?2:1);lastKey=key}
+    if(key!==lastKey){terrain=groundMesh(cam.eye[0],cam.eye[2],res>1320?2:1);lastKey=key}
     draw(terrain)
     const landAngle=-1.34
     let pose=M(T(s.x,groundY+(i===7?Math.max(0,s.alt):0),s.z),RY(landAngle-s.yaw),RZ(s.roll),RX(s.pitch))
@@ -142,12 +182,12 @@ export function scene(make,images,res=1220){
      let dy=2.3*t*t
      if(t<9)draw('tower',M(T(-18,-dy,-4)),0,p=>p.group==='swing'?pivot([4,0,0],RY(1.43*smooth(t,0,3))):I)
      if(f<.25)draw('saturn',RZ(-.14*smooth(f,0,.25)))
-     else draw('stack',M(T(0,32,0),RZ(-.4-1*f)))
-    }else if(i===1||i===2)draw('stack',M(T(0,14,0),RZ(-1.23),RY(t*.06),T(0,-14,0)))
+     else stack(M(T(0,45,0),RZ(-.4-1*f),T(0,-14,0)))
+    }else if(i===1||i===2)stack(M(T(0,14,0),RZ(-1.23),RY(t*.06),T(0,-14,0)))
     else if(i===3){draw('sivb',M(T(-7-f*20,0,0),RZ(-PI/2),T(0,-16,0)))
-     draw('lm',M(T(-6,0,0),RZ(-PI/2)));draw('csm',M(T(5+3*sin(f*PI),0,0),RZ(-PI/2+s.yaw)))}
-    else if(i===4||i===5||i===6){draw('lm',M(arr,T(0,-6.11,0)));draw('csm',M(arr,T(0,3.31+(i===6?s.z:0),0),RX(PI)))}
-    else if(i===11){draw('ascent',M(T(-s.z/2,s.y,s.x),RZ(-PI/2+s.yaw),T(0,-6.11,0)));draw('csm',M(T(s.z/2,0,0),RZ(PI/2),T(0,-3.3,0)))}
+     draw('lm',M(T(-6,0,0),RZ(-PI/2)));draw('csm',M(T(9-5.67*f+3*sin(f*PI),0,0),RZ(-PI/2+s.yaw)))}
+    else if(i===4||i===5||i===6){draw('lm',M(arr,T(0,-6.33,0)));draw('csm',M(arr,T(0,3.13+(i===6?s.z:0),0),RX(PI)))}
+    else if(i===11){draw('ascent',M(T(-s.z/2,s.y,s.x),RZ(-PI/2+s.yaw),T(0,-6.33,0)));draw('csm',M(T(s.z/2,0,0),RZ(PI/2),T(0,-3.13,0)))}
     else if(orbit)draw('ascent',M(T(0,3,0),RZ(-s.pitch),RY(-.8),T(0,-4,0)))
     else if(i===12)draw('csm',M(arr,T(0,1.83,0)))
     else if(i===13||i===14){
@@ -177,10 +217,10 @@ export function scene(make,images,res=1220){
    }
   }
   if(!base&&!k&&i===0&&t>0&&f<.25){
-    ctx.save();ctx.globalCompositeOperation='screen';for(let j=0;j<5;j++){let [x,y]=point(j===4?[0,0,0]:[3.64*sin(j*PI/2),0,3.64*cos(j*PI/2)]);flare(x,y,H*.38,'#ffb45282')
-    for(let [a,b,c,d] of dust){
+    ctx.save();ctx.globalCompositeOperation='screen';for(let j=0;j<5;j++){let [x,y]=point(j===4?[0,0,0]:[3.64*sin(j*PI/2),0,3.64*cos(j*PI/2)]);flare(x,y,H*.143,'#ffb45236')
+    for(let [a,b,c,d] of dust.slice(0,125)){
       let u=(t*.91+b+j*.23)%1
-      flare(x+cos(a)*(.039+.22*u)*H*c,y+u*H*.34,H*(.021+u*.071),u<.33?'#ff933baf':'#e08a5a36')
+      flare(x+cos(a)*(.039+.22*u)*H*c,y+u*H*.34,H*(.011+u*.047),u<.33?'#ffa23ac9':'#e08a5a37')
     }}ctx.restore()
   }
   if(!k&&i===13&&s.heat>.13){ctx.globalCompositeOperation='screen';ctx.globalAlpha=clamp(s.heat)
