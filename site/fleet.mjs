@@ -144,7 +144,7 @@ export function model(id){
    rod([1.34,4.67,-.23],[1.62,6.67,-.25],.026)
   }
  }else if(id==='cm'||id==='csm'){if(id==='csm')sm();cm()}
- else if(id==='saturn'||id==='sivb'||id==='stack'){
+ else if(id==='saturn'||id==='sivb'||id==='stack'||id==='adapter'){
   if(id==='saturn'){
    part('S-IC • five F-1 engines',-13)
    for(let i=0;i<5;i++)g.group(M(RY(i*PI/2),T(0,0,i===4?0:3.64)),()=>{
@@ -180,7 +180,7 @@ export function model(id){
    if(id!=='sivb'){
     part('Spacecraft adapter',8)
     tube(15.86,24.5,3.31,'ivory',56,1.962)
-    g.group(T(0,29.32,0),()=>{sm();cm()})
+    if(id!=='adapter')g.group(T(0,29.32,0),()=>{sm();cm()})
     if(id==='saturn'){
      part('Launch escape tower',15)
      rep(4,()=>{rod([0,31.4,.88],[0,35.6,.41],.083,'ivory');for(let j=0;j<4;j++)rod([0,31.7+j,.82-j*.1],[.73-j*.1,32.7+j,0],.051,'white')})
@@ -258,4 +258,39 @@ export function model(id){
   }))
  }
  return db[id]=g.finish()
+}
+
+// Runtime levels of detail baked from the same Y-up NASA derivatives as the film.
+export function installVehicle(id,source){
+ const view=new DataView(source),n=view.getUint32(0,true)
+ const [scale,groups]=JSON.parse(new TextDecoder().decode(new Uint8Array(source,4,n)))
+ const count=(view.byteLength-4-n)/25
+ if(!Number.isInteger(count)||count!==groups.reduce((a,g)=>a+g[3],0))throw Error('Invalid vehicle data')
+ const vertices=new Float32Array(count*3*13),indices=new Uint32Array(count*3)
+ const parts=[];let pos=4+n,j=0
+ for(const [title,offset,stage,tris] of groups){
+  let start=j, min=[1e6,1e6,1e6],max=[-1e6,-1e6,-1e6]
+  for(let i=0;i<tris;i++,pos+=25){
+   let nx=view.getInt8(pos+18)/127,ny=view.getInt8(pos+19)/127,nz=view.getInt8(pos+20)/127
+   let r=view.getUint8(pos+21)/255,g=view.getUint8(pos+22)/255,b=view.getUint8(pos+23)/255,k=view.getUint8(pos+24)
+   for(let v=0;v<3;v++,j++){
+    indices[j]=j
+    let at=j*13
+    for(let d=0;d<3;d++){
+     let x=view.getInt16(pos+v*6+d*2,true)/scale
+     min[d]=Math.min(min[d],x);max[d]=Math.max(max[d],x);vertices[at+d]=x
+    }
+    vertices[at+3]=nx;vertices[at+4]=ny;vertices[at+5]=nz
+    vertices[at+6]=r;vertices[at+7]=g;vertices[at+8]=b;vertices[at+9]=.3;vertices[at+10]=k
+   }
+  }
+  let center=min.map((x,i)=>(x+max[i])/2),size=Math.max(...max.map((x,i)=>x-min[i]))
+  parts.push({id:id+parts.length,title,offset,stage,start,count:j-start,min,max,center,size,group:stage?'upper':'base',materials:[],info:''})
+ }
+ db[id]={vertices,indices,parts}
+ if(id==='lm'){
+  db.ascent={vertices,indices,parts:parts.filter(p=>p.stage)}
+  db.descent={vertices,indices,parts:parts.filter(p=>!p.stage)}
+ }
+ if(id==='csm')db.cm={vertices,indices,parts:parts.filter(p=>p.stage)}
 }

@@ -26,3 +26,14 @@ These are attributed US government mission records used in an independent educat
 **Typeface.** Inter by the Inter Project Authors. See the [SIL Open Font License](../site/OFL.txt), also embedded in the portable HTML. Technical numerals and readouts use the device's monospace fallback.
 
 **Tools.** Browser code has no network-loaded libraries. Development uses Node, Skia through @napi-rs/canvas, Blender, Python and FFmpeg. These programs are not distributed in the source bundle.
+
+## Remastered edition
+
+The geometry and imagery in this edition include the following additional sources.
+
+- [NASA 3D Resources, archived revision](https://github.com/nasa/NASA-3D-Resources/tree/11ebb4ee043715aefbba6aeec8a61746fad67fa7) supplies the Apollo Lunar Module, Saturn V, Apollo Soyuz and the Moon – Lunar Terrain surface image. **Eagle.glb** in the input folder is an unpacked working copy. The other two NASA input files retain the names **Saturn-V.glb** and **Apollo-Soyuz.glb**. The flight hardware adds procedural details, modified materials and rebuilt sections. Columbia starts with a subset of the Apollo–Soyuz mesh and includes newly modelled components. Its appearance is an interpretation of Apollo 11 hardware.
+- [NASA photography archive](https://images.nasa.gov/) provides the mission record. Additional identifiers are [AS11-36-5355](https://eol.jsc.nasa.gov/SearchPhotos/photo.pl?mission=AS11&roll=36&frame=5355) and [AS11-37-5437](https://eol.jsc.nasa.gov/SearchPhotos/photo.pl?mission=AS11&roll=37&frame=5437). The high-resolution versions of 40-5878, 44-6552 and 44-6642 supplement the [seven archive photographs](Archive.md). The launch briefing uses S69-39961.
+- NASA Earth imagery and cloud data via Matt Eason’s [Live Cloud Maps](https://clouds.matteason.co.uk/) supply the 8192 × 4096 day and cloud maps. **Contains modified EUMETSAT data.** The [upstream description and credits](../remaster/input/Weather.md) accompany the maps. The cloud patterns illustrate atmospheric structure and do not reconstruct the weather of July 1969.
+- The [measured local terrain](Terrain.md) supplies elevation. Small crater bowls, fragments, fine surface relief, the dust effect and the microstructure of the blankets are artistic additions.
+
+The files with two-letter suffixes in `remaster/input/` are consecutive binary sections of individual JPEGs. The build reads them in alphabetical order. They can also be recovered with a command such as `cat remaster/input/weather.?? > work/weather.jpg`.

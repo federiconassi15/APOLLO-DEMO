@@ -9,6 +9,7 @@ const version=h.digest('hex').slice(0,12)
 for(let file of files){
  let data=fs.readFileSync('site/'+file)
  if(file.endsWith('.mjs'))data=Buffer.from(data.toString().replace(/(from '\.\/[^']+\.mjs)'/g,'$1?v='+version+"'"))
+ if(file==='app.mjs')data=Buffer.from(data.toString().replace("const suffix=''","const suffix='?v="+version+"'"))
  if(file==='index.html')data=Buffer.from(data.toString().replace('app.mjs"','app.mjs?v='+version+'"').replace('style.css"','style.css?v='+version+'"'))
  fs.mkdirSync(dest+'/'+file.split('/').slice(0,-1).join('/'),{recursive:true})
  fs.writeFileSync(dest+'/'+file,data)

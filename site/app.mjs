@@ -1,14 +1,19 @@
+import {reels} from './reels.mjs'
+import {pressure} from './pressure.mjs'
 import {create,start,advance,act,chapter,modes,clock,ground,duration} from './flight.mjs'
 import {initCabin,drawCabin,operateCabin,buildCabin} from './cabin.mjs'
 import {scene,cameraPose,sizes} from './scene.mjs'
-import {model} from './fleet.mjs'
+import {model,installVehicle} from './fleet.mjs'
 import {PI,TAU,sin,cos,rad,clamp,smooth,mix,Mesh,I,T,RX,pivot} from './geometry.mjs'
 import {orbitChart} from './orbits.mjs'
 import {archive} from './archive.mjs'
 import {radio,cue,lines} from './radio.mjs'
 
 const $=q=>document.getElementById(q),canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:true}),make=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c}
-const asset=f=>globalThis.embedded?.[f]||f
+const suffix=''
+const asset=f=>globalThis.embedded?.[f]||(f+suffix)
+let opticDeck
+const imagery={}
 const sound=radio(asset)
 const home=$('home'),sky=$('sky'),hud=$('hud'),rail=$('rail'),strip=$('strip'),nav=$('views'),sheet=$('sheet'),player=$('player'),film=$('film')
 const data={LMdeck:['Eagle flight deck','Pick a control on the 3D assembly to operate it. The pilot view adds instrument markings, a sight and live flight data.'],CMdeck:['Columbia flight deck','Open the DSKY for step-by-step command entry. Pick a switch or breaker here to change power to that instrument.'],lm:['Eagle','The descent stage carried the engine, landing gear and most of the scientific cargo. The crew left it on the Moon.'],csm:['Columbia','The crew rode in the conical command module. The service module supplied electricity, oxygen and the big engine for lunar orbit.'],cm:['Command module','A honeycomb heat shield protected the blunt end during re-entry. A probe at the nose captured the lunar module.'],saturn:['Saturn V','Three stages, 110.6 metres tall. Five F-1 engines burned kerosene and liquid oxygen on the first stage.'],tower:['Launch umbilical tower','Swing arms carried propellants, power and access platforms to the vehicle at Pad 39A.'],suit:['A7L pressure suit','A removable backpack circulated oxygen and cooling water. A gold-coated visor protected the eyes from direct sunlight.'],lr:['Laser reflector','An array of 100 fused-silica corners returns light toward observatories on Earth, allowing precise ranging.'],seis:['Seismometer','Solar arrays powered a passive experiment that measured ground movement, including vibrations from the crew.'],chute:['Earth landing system','Three main parachutes slowed the command module after its two drogue parachutes released.']}
@@ -49,7 +54,7 @@ function help(){
 function settings(){openSheet('settings',title('Preferences','Display & sound')+'<p>Rendering resolution</p><div class="actions">'+['Low','Balanced','High'].map((q,i)=>btn('quality:'+i,q,'btn '+(i===quality?'on':''))).join('')+'</div><p>Choose Low on slower phones. The simulator still integrates at 120 steps per simulated second.</p>'+btn('audio',sound.enabled?'Mute sound':'Enable sound')+'<p>Exterior views in space use radio calls. Mechanical vibration is audible in the cabin. The film includes a separate musical score.</p>'+btn('help','Flight manual'))}
 function gallery(j=0){
  let a=archive[j]
- openSheet('archive',title('NASA photography    /    '+n(j)+' of 07','Mission archive')+'<div class="grid" id="archive"><article><img src="'+asset(a.file)+'" alt="'+a.title+'"><p>'+a.caption+'</p><a target="_blank" rel="noopener" href="'+a.url+'">'+a.id+' · NASA</a></article><div>'+archive.map((x,k)=>btn('photo:'+k,x.title+tag(x.id.replace('NASA ','')),'idx '+(j===k?'on':''))).join('')+'<div class="k">Historical audio • NASA</div><div class="actions">'+['Launch','Landing','First step'].map((q,i)=>btn('clip:'+i,q)).join('')+'</div><p id="quote">Choose a recording to follow its transcript.</p><p><a href="https://www.nasa.gov/wp-content/uploads/static/apollo50th/pdf/A11_MissionReport.pdf" target="_blank" rel="noopener">Mission report</a> &nbsp; <a href="https://www.nasa.gov/history/diagrams/apollo.html" target="_blank" rel="noopener">Spacecraft drawings</a> &nbsp; <a href="https://www.nasa.gov/historical-sounds/" target="_blank" rel="noopener">Radio archive</a></p><p class="meta">Independent educational reconstruction • NASA imagery and audio • LROC terrain • no agency endorsement</p></div></div>')
+ openSheet('archive',title('NASA photography    /    '+n(j)+' of 07','Mission archive')+'<div class="grid" id="archive"><article><img src="'+asset(a.file)+'" alt="'+a.title+'"><p>'+a.caption+'</p><a target="_blank" rel="noopener" href="'+a.url+'">'+a.id+' · NASA</a></article><div>'+archive.map((x,k)=>btn('photo:'+k,x.title+tag(x.id.replace('NASA ','')),'idx '+(j===k?'on':''))).join('')+'<div class="k">Historical audio • NASA</div><div class="actions">'+['Launch','Landing','First step'].map((q,i)=>btn('clip:'+i,q)).join('')+'</div><p id="quote">Choose a recording to follow its transcript.</p><p><a href="https://www.nasa.gov/wp-content/uploads/static/apollo50th/pdf/A11_MissionReport.pdf" target="_blank" rel="noopener">Mission report</a> &nbsp; <a href="https://www.nasa.gov/history/diagrams/apollo.html" target="_blank" rel="noopener">Spacecraft drawings</a> &nbsp; <a href="https://www.nasa.gov/historical-sounds/" target="_blank" rel="noopener">Radio archive</a></p><p class="meta">Independent educational reconstruction • NASA imagery and audio • LROC terrain • Contains modified EUMETSAT data • No agency endorsement</p></div></div>')
 }
 function plan(){
  let o=page==='home',i=o?0:s.i,q=chapter[i]
@@ -116,6 +121,7 @@ function deck(){
  if(inside){
   strip.innerHTML='<div class="actions cocktools">'+btn('outside','Exterior')+['pilot','window','dsky','systems','hardware'].map((v,i)=>btn('view:'+v,['Panel','Window','DSKY','Systems','3D'][i],'btn '+(v===view?'on':''))).join('')+btn('pause',s.run?'Pause':session?'Resume':'Start')+speed()+'</div>'
   if(view==='hardware')hud.innerHTML='<div id="hardware"><div class="meta">Flight hardware • '+craft+'</div><p>Drag to orbit. Tap a switch or breaker.</p><span id="partread"></span></div>'
+  if(view==='pilot'&&s.i===7)hud.innerHTML='<div class="deckCue">'+btn('thrust','Throttle')+btn('assist',s.assist||s.auto?'Manual':'Assist')+'</div>'
   if(view==='window'){strip.innerHTML=flightPads();hud.innerHTML='<div class="gear briefgear">'+btn('view:pilot','Panel','')+btn('outside','Exterior','')+'</div>'}
  }else{
    hud.className='flight'
@@ -148,18 +154,41 @@ function layout(){
  dirty=true;cached=false;hits=[];hardwarePick=null;canvas.title='';strip.innerHTML='';hud.innerHTML='';hud.className=''
  let o=page==='home'
  sky.hidden=home.hidden=!o;canvas.hidden=o;rail.hidden=!(o||page==='flight'&&!session&&!inside&&!s.result)
- nav.innerHTML=navline(o?[['chapters','Chapters'],['chapter:7','Land Eagle'],['hangar','Engineering'],['archive','Archive']]:[['chapters','Flight plan'],['return','Flight',page==='flight'],['control','Mission Control',page==='control'],['orbit','Trajectory',page==='orbit'],['hangar','Engineering',page==='hangar']])
+ nav.innerHTML=navline(o?[['chapters','Chapters'],['chapter:7','Land Eagle'],['lm','Cockpit'],['hangar','Engineering'],['archive','Archive']]:[['chapters','Flight plan'],['return','Flight',page==='flight'],['control','Mission Control',page==='control'],['orbit','Trajectory',page==='orbit'],['hangar','Engineering',page==='hangar']])
  if(o)plan()
  if(page==='flight')deck()
  if(page==='control')control()
  if(page==='orbit')mapPage()
  if(page==='hangar')hangar()
 }
+function localFilm(uri){
+ const pieces=[]
+ for(let i=uri.indexOf(',')+1;i<uri.length;i+=262144){
+  let raw=atob(uri.slice(i,i+262144)),bytes=new Uint8Array(raw.length)
+  for(let k=0;k<bytes.length;k++)bytes[k]=raw.charCodeAt(k)
+  pieces.push(bytes)
+ }
+ return URL.createObjectURL(new Blob(pieces,{type:'video/mp4'}))
+}
 function filmPlay(){
+ if(!film.querySelector('track')){
+  const captions=document.createElement('track')
+  Object.assign(captions,{kind:'captions',srclang:'en',label:'English',src:asset('assets/en.vtt')})
+  film.appendChild(captions)
+ }
  if(!filmUrl){
-  if(globalThis.embedded?.['assets/film.mp4'])filmUrl=asset('assets/film.mp4')
+  if(globalThis.embedded?.['assets/film.mp4'])filmUrl=localFilm(asset('assets/film.mp4'))
   else {
-   filmUrl=Promise.all(Array.from({length:8},(_,i)=>fetch('assets/reel-'+(i+1)).then(r=>{if(!r.ok)throw Error();return r.blob()}))).then(blobs=>URL.createObjectURL(new Blob(blobs,{type:'video/mp4'})))
+   let loaded=0
+   $('buffering').textContent='Loading film…'
+   filmUrl=Promise.all(Array.from({length:reels},async (_,i)=>{
+    const uri=asset('assets/take-'+String(i+1).padStart(2,'0'))
+    const res=await fetch(uri)
+    if(!res.ok)throw Error('Missing reel '+(i+1))
+    const part=await res.blob()
+    $('buffering').textContent='Loading film · '+Math.round(++loaded*100/reels)+'%'
+    return part
+   })).then(blobs=>URL.createObjectURL(new Blob(blobs,{type:'video/mp4'})))
   }
  }
  player.hidden=false;$('buffering').hidden=!!film.src;sound.pause();clearKeys();$('app').inert=true
@@ -168,6 +197,11 @@ function filmPlay(){
 let timer2
 function playerIdle(){player.classList.remove('idle');clearTimeout(timer2);timer2=setTimeout(()=>{if(!film.paused)player.classList.add('idle')},2100)}
 function exitFilm(){film.pause();player.hidden=true;$('app').inert=false;player.classList.remove('idle');dirty=true}
+film.onerror=()=>{
+ if(player.hidden)return
+ filmUrl='';exitFilm();film.removeAttribute('src');film.load()
+ toast('This browser could not play the H.264 film.')
+}
 film.onloadeddata=()=>$('buffering').hidden=true;player.onpointermove=playerIdle;player.onpointerdown=playerIdle;film.onended=exitFilm;film.onpause=playerIdle
 function command(a){
  let [op,q]=a.split(':'),i=s.i
@@ -204,7 +238,7 @@ function command(a){
  if(op==='next'){if(i===14)gallery(6);else select(i+1);return}
  if(op==='eva'){select(9,true);return}
  if(op==='done'){select(10);return}
- if(op==='lm'||op==='cm'){select(op==='lm'?7:4);inside=true;craft=op.toUpperCase();view='pilot'}
+ if(op==='lm'||op==='cm'){if(op==='lm'&&s.i===7&&session){inside=true;view='pilot';craft='LM';resetCam();layout();return}select(op==='lm'?7:4);inside=true;craft=op.toUpperCase();view='pilot'}
  if(op==='speed'){let a=[1,2,5,10,25,50];rate=a[(a.indexOf(rate)+1)%a.length]}
  if(op==='orbit'){sound.pause();seek=s.met;orbitZoom=1;page='orbit'}
  if(op==='earth')orbitZoom=1
@@ -356,7 +390,7 @@ function drawFlight(W,H){
   if(compact()){p.span*=i===0?1.1:1.12;p.shift=[0,.036]}
   if(i===13&&s.gear){p.at=[0,s.gear===1?8:23,0];p.span=s.gear===1?23:69}
   if(i===7&&s.alt>3&&session){p.el=clamp(.65+el,-.37,1.45);p.span*=1.24}
-  if(i===0&&s.t<8)p.span=141;else if(i===0){p.span=53;p.at=[0,45,0]}
+  if(i===0&&s.t<8)p.span=141;else if(i===0){p.span=45;p.at=[0,45,0]}
   if(i===6)p.span+=s.z*.5
  }
  let cab=inside&&view!=='window'
@@ -365,11 +399,16 @@ function drawFlight(W,H){
  let opt={inside,view,cam:p,zoom,pan:az,look:el,quality:q}
  if(i===9&&!session&&!inside)opt={...opt,outside:true,cam:{at:[0,3.15,0],az:-.48+az,el:.09+el,span:12.4,shift:compact()?[0,.34]:[.37,0]}}
  let z=render(ctx,W,H,s,opt)
+ if(brief&&Math.abs(az)+Math.abs(el)<.0001&&zoom===1)photograph(ctx,W,H,s.i)
  hits=[]
  if(cab){
-  ctx.save();ctx.translate(0,cut)
-  hits=drawCabin(ctx,W,H-cut-bot,s,craft,view)
-  ctx.restore()
+  if(view==='pilot'){
+   hits=opticDeck(ctx,W,H,cut,bot,s,craft,az,el,zoom)
+  }else{
+   ctx.save();ctx.translate(0,cut)
+   hits=drawCabin(ctx,W,H-cut-bot,s,craft,view)
+   ctx.restore()
+  }
   ctx.fillStyle='#050709';ctx.fillRect(0,0,W,cut);ctx.fillRect(0,H-bot,W,bot)
  }
  let q1=$('landmark')
@@ -396,6 +435,32 @@ function doControl(){
  $('tele').innerHTML=numbers(stats())
  $('log').innerHTML=s.events.map(e=>'<div>'+e.time+'   '+e.msg+'</div>').join('')||'Standing by'
  $('comms').textContent=sound.transcript||'Radio archive · '+['Liftoff','Tranquility Base','First step'][cue(s.i)]
+}
+function photograph(g,W,H,i){
+ if(i===0&&imagery['archive/s69-39961']){
+  const img=imagery['archive/s69-39961'],mobile=compact(),w=mobile?W:Math.min(W*.66,H*.91),h=w*img.height/img.width
+  const x=mobile?0:W-w,y=mobile?H*.018:H*.47-.36*h
+  g.fillStyle='#030506';g.fillRect(0,0,W,H)
+  g.drawImage(img,x,y,w,h)
+  const tint=mobile?g.createLinearGradient(0,y,0,y+h):g.createLinearGradient(x,0,x+w,0)
+  tint.addColorStop(0,mobile?'#03050666':'#030506')
+  tint.addColorStop(mobile?.42:.44,'#03050600')
+  tint.addColorStop(1,mobile?'#030506':'#03050620')
+  g.fillStyle=tint;g.fillRect(x,y,w,h);return
+ }
+ const item=({3:'columbia',4:'train',5:'train',6:'orbit',7:'flight',8:'horizon',9:'base',10:'gear',12:'columbia'})[i]
+ if(!item||!imagery[item])return
+ g.fillStyle='#020304';g.fillRect(0,0,W,H)
+ const small=compact()
+ const bg=i<=4||i===12?'limb':i<=7?'mare':null
+ if(bg){
+  const m=imagery[bg],w=Math.max(W*1.14,H*1.84)
+  g.save();g.globalAlpha=bg==='mare'?.69:.91;g.translate(.48*W,H*(small?.31:.58))
+  g.rotate(-.128);g.drawImage(m,-w/2,bg==='mare'?0:-w*.145,w,w*m.height/m.width);g.restore()
+ }
+ const photo=imagery[item],w=['base','gear','horizon'].includes(item)?Math.max(W*1.43,H*1.91):Math.min(W*(small?1.54:.85),H*(small?1.06:1.26)),h=w*photo.height/photo.width
+ const focus=item==='horizon'?.716:.5
+ g.drawImage(photo,W*(small?.52:.667)-w*focus,H*(small?.315:.455)-h*.5,w,h)
 }
 function hardwareMove(p){
  let action=p.action||''
@@ -451,11 +516,19 @@ const routes={land:'chapter:7',walk:'chapter:9',dock:'chapter:11',entry:'chapter
 function route(){let a=routes[location.hash.slice(1)];if(a)command(a)}
 addEventListener('hashchange',route)
 async function load(){
- let imgs={}
- for(let k of ['lune','terre','cloud','soil']){
-  let img=new Image()
-  img.src=asset('assets/'+k+'.jpg');await img.decode();imgs[k]=img
+ let imgs=imagery
+ const pictures={jpg:['archive/s69-39961','plain','terre','lune','soil','cloud','limb','field','mare','ocean'],webp:['horizon','console','cmdeck','flight','orbit','train','base','gear','columbia'],png:['console-z','cmdeck-z']}
+ async function image(k,file){
+  let pic=new Image();pic.src=asset('assets/'+k+'.'+file);await pic.decode();imgs[k]=pic
  }
+ await Promise.all([...Object.entries(pictures).flatMap(([ext,names])=>names.map(k=>image(k,ext))),...['lm','csm','saturn'].map(async k=>{
+  let url=asset('assets/'+k+'.mesh'),buffer
+  if(url.startsWith('data:'))buffer=Uint8Array.from(atob(url.split(',')[1]),ch=>ch.charCodeAt(0)).buffer
+  else {let r=await fetch(url);if(!r.ok)throw Error('Missing '+k);buffer=await r.arrayBuffer()}
+  installVehicle(k,buffer)
+ })])
+ opticDeck=pressure(make,imgs)
+ if(page==='hangar'){part=-1;layout()}
  render=scene(make,imgs,Math.min(1680,Math.max(870,Math.round(canvas.width))))
  ready=true;dirty=true
  if(page!=='home'&&!session&&pending){pending=false;launch()}

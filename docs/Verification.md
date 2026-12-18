@@ -2,7 +2,7 @@
 
 ## Automated results
 
-The release passed all 15 cases in tests/flight.test.mjs using Node 24. A separate deck run rendered seven combinations of viewport, craft and instrument focus, checked 19 DSKY hit zones, tested a time load and a live readout, and exercised the lamp-test interlock and alarm reset. Syntax checks ran on the browser, model, build, film and shell modules.
+Node 24 passed 20 automated cases. Fifteen cover flight behaviour and five cover installed hardware, both calibrated decks, all 15 cameras, film assembly and caption timing. A separate deck run rendered seven combinations of viewport, craft and instrument focus, checked 19 DSKY hit zones, tested a time load and a live readout, and exercised the lamp-test interlock and alarm reset. Syntax checks ran on the browser, model, build, film and shell modules.
 
 | Run | Observed outcome |
 | --- | --- |
@@ -19,27 +19,42 @@ The release passed all 15 cases in tests/flight.test.mjs using Node 24. A separa
 
 These are internal regression tests. Success verifies the programmed behaviour, not flight certification or independent agreement with historical telemetry.
 
-## Browser and media
+## Release inspection
 
-The direct service and the deployed GitHub Pages website were opened in a cloud Chromium browser. A manual browser run went from the opening view to the assisted approach, into the cabin, through a physical DSKY V16 N36 key sequence and Mission Control, then back to the accelerating exterior view. The debrief reported touchdown and the EVA transition allowed flag placement. In the portable build a 3D RCS switch changed the corresponding visible breaker in the Systems view. The solar view and engineering controls were exercised. An internal 360 × 736, 393 × 852 and 465 × 851 viewport check flagged a crowded chapter caption. The portrait layout now suppresses the repeated location in the flight-plan rail. The final public build was checked again for the relative radar, deep link into Columbia and full cockpit station controls. The 720p movie was started on the public page.
+The [contact sheet](Sequence.jpg) contains 20 frames extracted from the finished master. The final two digits of each timecode are frames. Sampling included the first and last views of the descent, bootprint and orbital photographs. Deliberate dips to black occur at the opening, 29, 69, 80, 96 and 111 seconds and the closing fade. The full-file black-frame scan found no other gaps.
 
-The first film render lost an orbital worker. Only 141 of that range's expected 456 frames were present. The range was rendered again with lower concurrency and explicit memory collection. The final raster has 2,832 frames in both encodes at 24 fps. Frame samples were inspected across the master, including transitions, and the eight hosted reels were reassembled and compared byte for byte with the web encode. FFmpeg measured −13.0 LUFS integrated, 11.9 LU range and −1.1 dBFS true peak on the stereo master. The GLB imported into Blender, rendered in Cycles, and the saved blend reopened with 159 mesh objects and 279,158 triangles.
+| Check | Observed result |
+| --- | --- |
+| Master | 1920 × 1080, 24 fps, 2,832 frames, 118.000 seconds, H.264, Rec. 709 SDR |
+| Sound | Stereo AAC, 48 kHz, −13.0 LUFS integrated, 11.9 LU range, −1.1 dB true peak. Both waveform channels and the level report were checked. Listening quality was not assessed by ear. |
+| Screening copy | 1366 × 768, 2,832 frames, 118.016 seconds including AAC padding. The ten pieces reassembled byte for byte. Both movies decoded to the end. |
+| Captions | English WebVTT in the player and a selectable English mov_text track in the master. Timing tests check for overlap and out-of-range cues. The dialogue follows the project transcripts. |
+| Web delivery | Chromium loaded the public home screen and played the 118-second film on build fcbc3a8bcb12. The final live landing run was interrupted before its assessment. The automated descent and the browser controls were checked separately. |
+| Responsive controls | The 1440 × 900 and 768 × 1024 layouts kept the full title and actions visible. At 360 × 740 the radar initially overlapped the readouts. After repositioning, the display cleared the fuel line. Launch and cockpit controls were exercised at phone widths. |
+| Offline | Single-document build opened in Chromium through a local preview server. The embedded movie played and Engineering displayed the new Eagle assembly. External source links remain online destinations. |
+| Hardware | Blender reopened 13 production files without missing external paths. The GLB reimported with 145 meshes and 259,373 triangles. Its additional inspection scene reopened with 145 mesh objects. |
+| Rebuild | In a separate copy, the preparation script regenerated all three models and their flight meshes, both Earth images, the trajectory and the mix. The latter four files matched byte for byte. Mesh ordering and triangulation can vary. The full Cycles job list was not run a second time in that copy. |
 
-## Production review
+## Visual review
 
-The scores below are editorial self-assessments on a ten-point scale. They are separate from automated pass/fail results.
+Editorial scores use a four-point scale. Three indicates a deliberate result with small limitations. Four indicates a clean result in the inspected material. These judgements do not estimate scientific accuracy.
 
-| Area | First pass | Release | Review and revision |
-| --- | --- | --- | --- |
-| Historical timing | 5 | 8 | Corrected the starting height, aligned approach milestones, added radar data gaps and measured the final time |
-| Visual clarity | 6 | 8 | Moved the forward glazing clear of the cabin shell, relit the field render and isolated internal tanks on selection |
-| Interaction | 6 | 8 | Added a visible drift vector, physical deck picking, narrower phone controls and a portable build |
-| Audio | 7 | 8 | Aligned historical callouts to the sequence and measured the master |
-| Photorealism | 5 | 6 | Archive photography and real film carry detail the original interactive meshes cannot match |
+| Criterion | Score | Evidence |
+| --- | --- | --- |
+| Art direction | 4 | The black sky, warm gold insulation and white type carry through the landing view and title screen. |
+| Functionality | 4 | All 20 tests passed, both players ran and the compact model opened in Blender. |
+| Composition | 3 | Eagle stays inside the frame through touchdown. Reframing restored the heel of the bootprint. The orbital photograph has tight vertical margins. |
+| Typography | 3 | The title and chapter actions stayed readable across the tested widths. The radar numerals remain small on narrow screens. |
+| Motion | 3 | The shadow converges at landing. The upper stage separates while the platform stays in position. Camera travel is deliberately limited by the depth passes. |
+| Timing | 3 | Landing precedes the broadcast. The cut holds on an empty landing site before showing a person outside. Archival TV retains its low frame cadence. |
+| Rendering | 3 | The limb shows cloud relief, the cockpit has separate glazing and dial faces, and the surface has low-angle shadows. The live renderer shows faceted surfaces at close range. |
+| Physical plausibility | 3 | The landing uses simulated altitude and displacement, with a separate acceleration model for launch from the Moon. Plume behaviour is approximate. |
+| Performance | 3 | Shared camera tests completed for all chapters. The web film loads on demand. The software renderer reduces resolution under load. Physical device frame rates were not measured. |
+| Accessibility | 3 | English captions, named controls, keyboard inputs and reduced interface motion are present. Canvas instruments still rely on sight. |
+| Originality | 4 | The same approach model drives the pilot instruments, the simulator and part of the filmed landing. |
+| Completion | 4 | The film, offline and hosted versions, sources, editable scenes, GLB and documentation are included in the release. |
+| Accuracy | 3 | The cut distinguishes original TV and photography from reconstructed hardware. The orbital paths and some spacecraft details are illustrative. |
 
-## Remaining limits
+## Scope
 
-- Interactive graphics are original, simplified models. Panel views are instrument-focused. There is no full walk-around pressure cabin, full AGC binary simulation, continuous Earth–Moon propagator or WebXR runtime.
-- The film includes both authentic NASA material and rendered shots. The simulated shots do not have the fidelity of photographic footage. It is an SDR release.
-- The controls include a standard Gamepad API mapping. Physical gamepads, mobile hardware, Safari and headset performance were not verified. The portable HTML was exercised as a single embedded file through the local preview. File viewers that prohibit JavaScript will require opening it in a browser.
-- The physics model and accuracy limits are detailed in [Simulation](Simulation.md). Source rights and camera provenance are in [Sources](Sources.md).
+The flight decks cover selected instruments and DSKY operations. The cabin interior has a limited view and the guidance computer uses training logic. Launch, long coasts and mission-wide chronology use scripted checkpoints. See [Simulation](Simulation.md) for the individual exercises. Browser testing used Chromium at desktop and simulated phone and tablet dimensions. Physical phones, gamepads, Safari and headsets were not tested.

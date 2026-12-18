@@ -2,9 +2,9 @@
 import bpy, math, os, sys
 from mathutils import Vector
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=os.path.abspath('delivery/Apollo-11.glb'))
+bpy.ops.import_scene.gltf(filepath=os.path.abspath('output2/Apollo-11-Remastered.glb'))
 sc=bpy.context.scene
-assert sum(o.type=='MESH' for o in sc.objects)==159
+assert sum(o.type=='MESH' for o in sc.objects)==145
 store=bpy.data.collections.new('02 • Other hardware • toggle for inspection')
 sc.collection.children.link(store)
 base=bpy.data.collections.new('01 • Tranquility Base')
@@ -61,7 +61,7 @@ for screen in bpy.data.screens:
   if area.type=='VIEW_3D':area.spaces.active.region_3d.view_perspective='CAMERA'
 bpy.ops.object.select_all(action='DESELECT')
 sc.cycles.samples=64
-bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('delivery/Tranquility-Base.blend'),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('output2/Tranquility-Base.blend'),compress=True)
 sc.cycles.samples=int(os.getenv("SAMPLES",6))
 sc.render.filepath=os.path.abspath('work/beauty.png')
 bpy.ops.render.render(write_still=True)

@@ -1,8 +1,12 @@
 import fs from 'node:fs'
-import {model} from '../site/fleet.mjs'
+import {model,installVehicle} from '../site/fleet.mjs'
 import {groundMesh} from '../site/raster.mjs'
 import {ground} from '../site/flight.mjs'
 import {T,M,mm,RY} from '../site/geometry.mjs'
+for (const name of ['lm','saturn','csm']) {
+ const bytes=fs.readFileSync('site/assets/'+name+'.mesh')
+ installVehicle(name,bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))
+}
 const doc={asset:{version:'2.0',generator:'FED-004 / Mission hardware and terrain'},scene:0,scenes:[{name:'One Small Step',nodes:[0]}],nodes:[],meshes:[],materials:[],buffers:[],bufferViews:[],accessors:[]}
 let size=0
 const buffers=[],materials=new Map()
@@ -66,8 +70,8 @@ for(let [id,name,x,y,z,yaw=0] of [
   }
   const attributes={POSITION:array(new Float32Array(pos),3,5126,{min,max}),NORMAL:array(new Float32Array(nrm),3,5126),COLOR_0:array(new Uint16Array(rgb),4,5123,{normalized:true})}
   if(key.startsWith('4 ')||key.startsWith('8 '))attributes.TEXCOORD_0=array(new Float32Array(tex),2,5126)
-  if(remap.size>=65535)throw Error('Split oversized primitive')
-  primitives.push({attributes,indices:array(new Uint16Array(idx),1,5123),material:material(key)})
+  const wide=remap.size>=65535
+  primitives.push({attributes,indices:array(wide?new Uint32Array(idx):new Uint16Array(idx),1,wide?5125:5123),material:material(key)})
  }
  const mesh=doc.meshes.push({name:p.id,primitives})-1
  node(p.title+' ['+p.id+']',parent,{translation:center,mesh,extras:{id:p.id,materials:p.materials,action:p.action||'',explode:p.offset||[0,0,0]}})
@@ -77,6 +81,6 @@ doc.buffers.push({byteLength:size})
 const data=Buffer.from(JSON.stringify(doc)),json=Buffer.concat([data,Buffer.alloc((4-data.length%4)%4,32)])
 const ints=(...a)=>Buffer.from(new Uint32Array(a).buffer)
 const glb=Buffer.concat([ints(0x46546c67,2,28+json.length+size,json.length,0x4e4f534a),json,ints(size,0x004e4942),...buffers])
-fs.mkdirSync('delivery',{recursive:true})
-fs.writeFileSync(process.argv[2]||'delivery/Apollo-11.glb',glb)
+fs.mkdirSync('output2',{recursive:true})
+fs.writeFileSync(process.argv[2]||'output2/Apollo-11-Remastered.glb',glb)
 console.log(doc.meshes.length,'assembly meshes,',doc.materials.length,'finishes,',glb.length,'bytes')

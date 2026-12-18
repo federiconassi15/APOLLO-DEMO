@@ -5,3 +5,5 @@ delivery/
 site/assets/film.mp4
 node_modules/
 *.blend1
+/output2/
+__pycache__/

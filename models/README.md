@@ -1,19 +1,30 @@
-# Editable mission assets
+# Editable spacecraft and terrain
 
-The geometry authoring source is [fleet.mjs](../site/fleet.mjs) together with the [deck builder](../site/cabin.mjs), [mesh primitives](../site/geometry.mjs), [landing terrain](../site/raster.mjs) and [measured elevation grids](../site/relief.mjs). Four compressed source strips are in [dtm](dtm). Their attribution is in [Terrain](../docs/Terrain.md).
+The downloadable source archive includes the original project structure and 14 Blender files. The repository carries the inputs and scripts to generate these scenes. The scene files use metric units. For the most detailed landed view, open **work/v2/horizon-lit.blend** and switch to the active camera with Numpad 0. Render with F12.
 
-Run `node scripts/export.mjs` to recreate the glTF assembly. This writes `delivery/Apollo-11.glb`. The GLB preserves 159 named meshes with local origins, PBR finishes, vertex colours and extras for controls and component separation. The asset set includes the deployed LM, CSM, Saturn V, launch tower, A7L suit study, experiment packages, both decks, the lunar surface and recovery canopy. The web app animates these procedurally. The exported scene contains editable static components rather than baked animation clips.
+| File under work/v2 | What to edit |
+| --- | --- |
+| AS-506.blend | Saturn V, launch escape structure, raceways, markings and fasteners |
+| Eagle.blend | Landing legs, equipment bays, thermal blankets, cabin, glazing and antennas |
+| Columbia.blend | Command and service modules, heat shield, engine, high-gain antenna and docking hardware |
+| train-lit.blend | Docked configuration with the coast camera |
+| orbit-lit.blend, rise-lit.blend | Deployed lunar module and separated ascent stage |
+| cabin-lit.blend, console-lit.blend, cmdeck-lit.blend | Film camera and both simulator instrument racks |
+| base-lit.blend, horizon-lit.blend, platform-lit.blend | Landing reference, wide view and the lower stage remaining on the surface |
+| columbia-lit.blend | Return flight camera and light |
 
-The GLB is in metres with Y up. Hardware outside the landing site is staged for inspection, not at historical distances. The imported terrain extends beyond the field exhibit. For close work use the scene outliner and frame the selected object. The included [Blender setup](../scripts/stage.py) groups the field and the additional equipment separately, gives the blankets and soil detail shaders, sets up a low Sun, and frames the landing site.
+The unlit vehicle files are source assemblies. The lit files contain their own mesh copies. Rebuild a shot after editing its input vehicle. Each cockpit face is driven by the instrument compositor, so a Blender render alone leaves some surfaces unlabelled.
 
-In the saved Blender file, enable **02 • Other hardware • toggle for inspection** in the outliner to reveal the rocket, CSM, recovery canopy and both decks. The camera opens on the **01 • Tranquility Base** collection. The suited figure is a generic, opaque-visored equipment study. Foreground equipment placement is illustrative. The historical field plate is a separate, measured reference.
+## Portable inspection scene
 
-Use Blender 4.3.2 or compatible, with its glTF importer enabled.
+**output2/Tranquility-Base.blend** is a separate exhibit made from the 12 groups in **Apollo-11-Remastered.glb**. In the outliner, enable **02 • Other hardware • toggle for inspection** to see the launch vehicle and other equipment. This simplified exhibit is laid out for inspection. Use the lit scenes above for film work.
 
-```bash
+The glTF uses metres and Y up. Landing site elevations come from [four compressed terrain strips](dtm). Local fine detail and the scattered fragments are synthetic. See [elevation provenance](../docs/Terrain.md).
+
+```sh
 mkdir -p work
 node scripts/export.mjs
-SAMPLES=72 blender -b --factory-startup --python-exit-code 1 --python scripts/stage.py
+SAMPLES=12 blender -b --factory-startup --python-exit-code 1 --python scripts/stage.py
 ```
 
-This saves the editable scene and a validation frame under work. The Blender scene uses a relative output path and no external textures.
+The commands write the GLB and the inspection scene to `output2/` and a test render to `work/beauty.png`. The 3D inspector and portable scene share the same compact vehicle data. See [production notes](../docs/Production.md) for the full-resolution rebuild.

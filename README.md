@@ -1,38 +1,40 @@
-# FED-004 — One Small Step
+# One Small Step · Remastered
 
-[Fly the mission](https://federiconassi15.github.io/APOLLO-DEMO/) · [Land Eagle](https://federiconassi15.github.io/APOLLO-DEMO/#land) · [Enter Columbia](https://federiconassi15.github.io/APOLLO-DEMO/#columbia) · [Explore the Moon](https://federiconassi15.github.io/APOLLO-DEMO/#walk)
+**FED–004  /  Apollo 11** &nbsp; [Open the mission](https://federiconassi15.github.io/APOLLO-DEMO/) · [Watch the film](https://federiconassi15.github.io/APOLLO-DEMO/#film) · [Land Eagle](https://federiconassi15.github.io/APOLLO-DEMO/#land)
 
-[![Eagle and A7L suit study, original Cycles render](docs/Tranquility.jpg)](https://federiconassi15.github.io/APOLLO-DEMO/)
+Follow Apollo 11 from Pad 39A to the Pacific in 15 chapters. The 1 minute 58 second film opens with NASA launch footage. The reconstruction moves from Earth orbit into Eagle’s flight deck, follows the descent to Tranquility Base, then cuts to the original first-step broadcast. English captions are available in the video controls.
 
-A fifteen-chapter interactive documentary and flight trainer. Follow the chapter strip from launch to recovery, select **Watch film** for the 118-second cut, or start with an individual flight. Conversations, images and television excerpts in the archive are historical. The spacecraft, flight dynamics, instruments and score are educational reconstructions.
+[![Twenty frames from the finished film, from the gantry to recovery](docs/Sequence.jpg)](docs/Sequence.jpg)
 
-## First flight
+## Fly the last 92 metres
 
-1. Choose **Land Eagle**, **Assisted** and **Take control**. With hands off, the guidance loop settles close to the historical site.
-2. Open **Cockpit** and then **DSKY**. Key **VERB 16 NOUN 36 ENTR** to display the mission clock. Choose **Systems** to operate the switches and breakers. In **3D**, drag around the instrument panel and tap the hardware itself.
-3. Return to **Exterior**. Select **Manual** to disengage the guidance loop. The white line on the radar is the horizontal velocity vector and the amber reticle is the target. Avoid chasing the target at high speed. Cancel drift before touchdown.
-4. After a successful landing choose **Step outside**. Walk clear of the legs, place the flag, reflector and seismometer, collect a sample and take a photograph. **Return** advances to ascent.
+1. Choose **Land Eagle**, leave **Assisted** selected and press **Take control**. Watch vertical speed fall as the guidance system reduces drift.
+2. Enter **Cockpit** to follow the tape meters. Use **DSKY** to key in **VERB 1 6 NOUN 6 0 ENTR** for a live landing readout. **3D** opens the physical switch assembly.
+3. Return to **Exterior** to see the shadow close on the landing gear. The assessment shows where you touched down. **Simulation** lets you take over throttle and attitude from a higher starting point. **Historical** follows a longer approach with radar and guidance events.
 
-The mission index also provides [flight instructions](https://federiconassi15.github.io/APOLLO-DEMO/#manual), [rendezvous](https://federiconassi15.github.io/APOLLO-DEMO/#dock), [entry](https://federiconassi15.github.io/APOLLO-DEMO/#entry), [engineering](https://federiconassi15.github.io/APOLLO-DEMO/#engineering), [Mission Control](https://federiconassi15.github.io/APOLLO-DEMO/#control), [trajectory](https://federiconassi15.github.io/APOLLO-DEMO/#map) and [photography](https://federiconassi15.github.io/APOLLO-DEMO/#archive). In the engineering exhibit the slider separates parts. Selecting one name isolates the component. Reset restores the assembly.
+You can also [walk the landing site](https://federiconassi15.github.io/APOLLO-DEMO/#walk), [try docking](https://federiconassi15.github.io/APOLLO-DEMO/#dock), [fly re-entry](https://federiconassi15.github.io/APOLLO-DEMO/#entry) or [inspect the spacecraft](https://federiconassi15.github.io/APOLLO-DEMO/#engineering). In Engineering, drag to rotate, use the slider to separate assemblies and select a component to isolate it.
 
 ## Run locally
 
-The web experience has no runtime package dependencies or external service requirements. Start any static server at the site directory, for example on Linux or macOS.
+The working site is in `site/`. All runtime media and fonts are local. From the project root run the following command and open [localhost on port 8000](http://127.0.0.1:8000/).
 
-```bash
-python3 -m http.server 8080 --bind 127.0.0.1 --directory site
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
-Open [the local site](http://127.0.0.1:8080/). The optional self-contained HTML can also be opened directly from disk. Run `node scripts/offline.mjs` to recreate it. Use a current browser with ES modules, Canvas 2D and H.264 playback. Select **Index → Display & sound → Low** on slower devices.
+With Node 24, `node scripts/offline.mjs` makes a standalone HTML edition and `node scripts/export.mjs` makes the metre-scale GLB. Both write to `output2/`. The film inside the HTML is the 1366 × 768 screening copy. Choose the separate 1920 × 1080 master for projection.
 
-## Source and production
+## Project guide
 
-- [Controls and cockpit exercises](docs/Cockpit.md)
-- [Flight dynamics, timing and scientific limits](docs/Simulation.md)
-- [Terrain data, site plan and experiment positions](docs/Terrain.md)
-- [Rendering, film edit, score and release process](docs/Production.md)
-- [Research, asset provenance and rights](docs/Sources.md)
-- [Verification and known limitations](docs/Verification.md)
-- [Editable asset guide](models/README.md)
+| Guide | Contents |
+| --- | --- |
+| [Flight manual](docs/Cockpit.md) | Keyboard, touch, gamepad and guidance computer |
+| [Simulation](docs/Simulation.md) | Fixed-step physics, scripted sequences and assumptions |
+| [Hardware](models/README.md) | Blender scenes, stages, meshes and scale |
+| [Production](docs/Production.md) | Film timeline, rebuilding, editing and deployment |
+| [Release checks](docs/Verification.md) | Frame review, measurements and limitations |
+| [Sources](docs/Sources.md) | NASA motion pictures, photographs, models, terrain, radio and cloud data |
 
-The main branch contains the source. The root of the gh-pages branch contains the versioned static release. No previous FED repository is required to run or rebuild this project. This is an independent educational production with no NASA affiliation.
+The [first edition](https://github.com/federiconassi15/APOLLO-DEMO/tree/edition-one) and its [original site files](https://github.com/federiconassi15/APOLLO-DEMO/tree/edition-one-site) are preserved separately.
+
+An independent educational reconstruction. NASA imagery and mission records. Contains modified EUMETSAT data. No agency endorsement.

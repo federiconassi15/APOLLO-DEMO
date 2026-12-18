@@ -249,6 +249,52 @@ kbd{font:13px var(--mono);background:#fff2;padding:4px 6px}
 @media(max-height:610px){.gear:not(.briefgear){bottom:auto;max-width:118px}#hardware{display:none}}
 #radar{position:absolute;left:var(--g);top:32%;width:clamp(134px,13vw,199px);height:auto}
 @media(max-width:760px),(max-aspect-ratio:4/5){
- #radar{width:min(28vw,126px);top:22%;left:3vw}
+ #radar{width:min(25vw,113px);top:max(190px,22%);left:3vw}
 }
 @media(max-height:610px){#radar{width:min(17vw,24vh);top:32%}}
+/* Apollo 11, second edition. Film light pass above an orbital NASA photograph. */
+#sky{background:#010203;isolation:isolate;overflow:hidden}
+#sky .limb,#sky .eagle{position:absolute;background-repeat:no-repeat;will-change:transform}
+#sky .limb{left:-13%;width:130%;top:58%;height:100%;background-image:url('assets/mare.jpg');background-size:100% auto;transform:rotate(-9deg);filter:brightness(.72)}
+#sky .eagle{width:min(84vw,130vh);aspect-ratio:16/9;top:44%;left:71.5%;transform:translate(-50%,-50%);background:transparent url('assets/orbit.webp') center / contain no-repeat;z-index:1}
+#sky:after{background:linear-gradient(92deg,#010203ea 0%,#0102039a 26%,transparent 61%),linear-gradient(0deg,#020304 0%,#050609cf 12%,transparent 38%);z-index:0}
+#home{left:calc(var(--g)*1.32);top:45.7%}
+h1{font-size:clamp(72px,min(10.21vw,16vh),190px);line-height:.922;letter-spacing:-.075em;font-weight:400;margin:3.26vh 0 5.3vh}
+#home .eyebrow{letter-spacing:.143em;font-size:12px}
+.edition{color:#d5d3cc;margin-left:10px}
+#rail{z-index:2}
+.cta .primary{border-radius:1px}
+.deckCue{position:absolute;top:12%;right:var(--g);display:flex;gap:7px}
+.deckCue button{background:#08090bc9;color:#f3f1e7;min-height:33px;padding:0 12px;font-size:12px}
+.cocktools{margin:auto;justify-content:center}
+#strip:has(.cocktools){bottom:max(10px,env(safe-area-inset-bottom))}
+#toast{max-width:70vw}
+#read{background:linear-gradient(90deg,#050708c7,#08090b6b);padding:10px 12px}
+@media(min-width:950px){.flight #read{background:#040405c2;backdrop-filter:blur(16px)}}
+@media(max-width:890px){nav{gap:16px;font-size:13px}#home{left:var(--g)}}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ #sky .limb{width:205%;left:-46%;top:38%;transform:rotate(-8deg)}
+ #sky .eagle{width:min(144vw,84vh);left:54%;top:28%}
+ #sky:after{background:linear-gradient(transparent 25%,#03040538 40%,#030405d9 67%,#030405 96%)}
+ #home{left:var(--g);top:auto;bottom:17vh;transform:none;width:94vw}
+ h1{font-size:clamp(62px,min(17.2vw,9.3vh),110px);margin:2vh 0 3vh;line-height:.925}
+ #home .eyebrow{font-size:10px;letter-spacing:.1em}
+ .deckCue{top:10%;right:var(--g)}
+ #read{padding:6px;max-width:92vw;flex-wrap:wrap}
+ .cocktools{gap:3px;display:grid;grid-template-columns:repeat(4,1fr)}
+ .cocktools .btn{font-size:12px;min-height:38px;padding:0 6px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #sky .eagle{width:72vw;top:46%;left:72%}
+ #home{top:46%;bottom:auto;transform:translateY(-50%)}
+ h1{font-size:min(14.5vh,9.8vw);margin:1vh 0 3vh}
+ .cocktools{gap:4px;display:flex}
+ .cocktools .btn{min-height:34px;padding:0 9px}
+}
+@keyframes drift{from{transform:translate(-50%,-49%) rotate(.6deg)}to{transform:translate(-50.7%,-51.1%) rotate(-1.3deg)}}
+@keyframes settle{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+ .eagle{animation:drift 18s ease-in-out infinite alternate}
+ .brief,#home .cta,#sheet:not([hidden])>h2,.explabel{animation:settle .38s ease-out both}
+ button{transition:background .16s ease,color .16s ease,border-color .16s ease}
+}

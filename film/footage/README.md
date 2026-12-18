@@ -14,6 +14,8 @@ Credit for the historic footage goes to NASA. These are digital excerpts of agen
 | [moonwalk.mp4](https://github.com/Yoan98/Ncurator/blob/main/tests/fixtures/workspace/lunar-edit/moonwalk.mp4) | Restoration | Ladder, a transition at 3.2 s, and crew on the lunar surface. 320 × 180, 15 fps. |
 | [eva-tv.mp4](https://github.com/hadihaith/NasaSpaceApps2026/blob/main/public/homecoming/apollo11.mp4) | Surface TV | Monochrome television view at Eagle. 704 × 528, 5 fps. Source audio removed without re-encoding the picture. |
 
+Only the launch-angle, games-gantry, apollo-launch, software-console and eva-tv clips appear in the remaster. The academic-console clip remains available as a reference. The other entries document earlier selections.
+
 ## Source records
 
 - **Launch** · NASA, [Apollo 11 Launch](https://science.nasa.gov/resource/apollo-11-launch/), July 16, 1969. [Original file](https://assets.science.nasa.gov/content/dam/science/psd/lunar-science/2023/09/NHQ_07_16_1969_Apollo_11_Launch_HD__No_Audio__orig.mp4). The pad view is [credited here](https://github.com/sota-museum/sota/blob/main/web/src/components/museum/air-space/air-hero.tsx). The launch tower views include a repeat of liftoff from a second angle.
