@@ -1,6 +1,12 @@
 # Release checks
 
-## Automated results
+## Playground checks
+
+All 29 Node tests passed with the Playground changes. Nine additional cases cover ballistic height and time of flight, midair momentum over sloping terrain, sample bounce and rest, co-orbital drift and braking, rover steering and tracks, terrain indexing, map rotation, rendered views and line tension. A standing jump agreed with the analytical landing time to within one 120 Hz step.
+
+The software path was inspected in a desktop browser and in phone-sized viewports from 360 to 390 pixels wide. The embedded build loaded, accepted a flag placement, switched cameras, entered the rover and returned to the site on foot. The mission returned from EVA to chapter 11. Both shader programs compiled and linked on OpenGL ES 3.2 and a surface frame was checked by replaying the graphics calls with Mesa. Physical phone performance and browser WebGL hardware vary.
+
+## Original remaster results
 
 Node 24 passed 20 automated cases. Fifteen cover flight behaviour and five cover installed hardware, both calibrated decks, all 15 cameras, film assembly and caption timing. A separate deck run rendered seven combinations of viewport, craft and instrument focus, checked 19 DSKY hit zones, tested a time load and a live readout, and exercised the lamp-test interlock and alarm reset. Syntax checks ran on the browser, model, build, film and shell modules.
 

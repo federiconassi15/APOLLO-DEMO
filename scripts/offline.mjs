@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import vm from 'node:vm'
 const read=n=>fs.readFileSync('site/'+n,'utf8')
 let source="'use strict';const bundle=Object.create(null);\n"
-for(let key of ['geometry','relief','flight','cabin','calibration','instruments','pressure','reels','fleet','raster','scene','radio','archive','orbits','app']){
+for(let key of ['geometry','relief','lunar','flight','expedition','cabin','calibration','instruments','pressure','reels','fleet','raster','sphere','scene','acceleration','viewport','explorer','radio','archive','orbits','app']){
  let s=read(key+'.mjs').replace(/^import (.+?) from '\.\/(.+?)\.mjs'/gm,(_,items,id)=>'const '+items+'=bundle.'+id+';').replace(/^export /gm,'')
  const symbols=key==='app'?[]:Object.keys(await import('../site/'+key+'.mjs'))
  source+='bundle.'+key+'=(()=>{\n'+s+'\nreturn {'+symbols.join(',')+'}})();\n'
@@ -20,5 +20,5 @@ img['assets/film.mp4']='data:video/mp4;base64,'+movie.toString('base64')
 const css=read('style.css').replace(/url\('([^']+)'\)/g,(_,n)=>"url('"+(img[n]||data(n,'font/ttf'))+"')")
 const html=read('index.html').replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style><!--\n'+read('OFL.txt')+'\n-->').replace('<script type="module" src="app.mjs"></script>',()=>'<script>globalThis.embedded='+JSON.stringify(img)+';</script><script>'+source+'</script>')
 fs.mkdirSync('output2',{recursive:true})
-fs.writeFileSync('output2/One-Small-Step-Remastered.html',html)
+fs.writeFileSync('output2/One-Small-Step-Playground.html',html)
 console.log(html.length,'characters. Standalone build includes',Object.keys(img).length,'assets.')

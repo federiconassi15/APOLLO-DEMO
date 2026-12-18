@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#030405">
-<meta name="description" content="A flight through the fifteen chapters of Apollo 11. Land Eagle, work the guidance computer and walk Tranquility Base.">
-<title>One Small Step · Remastered · Apollo 11</title>
+<meta name="description" content="A flight through the fifteen chapters of Apollo 11. Land Eagle, work the guidance computer and walk Tranquility Base. Explore at your own pace in the lunar playground.">
+<title>One Small Step · Apollo 11 · Mission & Playground</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="sky" aria-hidden="true"><div class="limb"></div><div class="eagle"></div></div>
+<div id="sky" aria-hidden="true"><canvas id="limb" aria-hidden="true"></canvas><div class="eagle"></div></div>
 <canvas id="screen" aria-label="Spacecraft view. Drag to look around or use two fingers to zoom."></canvas>
 <div id="app">
 <header>
@@ -22,7 +22,7 @@
 <section id="home">
 <div class="eyebrow"><em></em>16 – 24 JULY 1969 <span class="edition"> / REMASTERED</span></div>
 <h1>One small<br>step<span>.</span></h1>
-<div class="cta"><button class="primary" data-act="begin">Begin mission</button><button class="play" data-act="film"><b>▶</b>Watch film <small>01:58</small></button></div>
+<div class="cta"><button class="primary" data-act="begin">Begin mission</button><button class="free" data-act="playground"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M16.5 7.5 14 14l-6.5 2.5L10 10Z"/></svg>Playground</button><button class="play" data-act="film"><b>▶</b>Watch film <small>01:58</small></button></div>
 </section>
 <section id="hud"></section>
 <div id="toast" role="status"></div>
@@ -32,6 +32,12 @@
 <aside id="sheet" hidden role="dialog" aria-modal="true" aria-label="Mission index"></aside>
 <aside id="player" hidden><div id="buffering" class="mono">Loading film…</div><video playsinline controls preload="none" id="film" aria-label="One Small Step, documentary film"></video><button class="exit" data-act="exitfilm" aria-label="Close film">×</button></aside>
 <div id="still" hidden><button data-act="exitphoto">Back</button><button data-act="shutter">Save photograph</button></div>
+<section id="explorer" hidden aria-label="Lunar playground">
+<canvas id="world" aria-label="Drag to look around. Move with WASD or the joystick."></canvas>
+<div id="fieldUI"></div>
+<div id="statusLine" role="status"></div>
+<div id="flightPanel" hidden></div>
+</section>
 <noscript>Enable JavaScript to watch the film or fly the mission.</noscript>
 <script type="module" src="app.mjs"></script>
 </body></html>

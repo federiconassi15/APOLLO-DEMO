@@ -37,3 +37,7 @@ The geometry and imagery in this edition include the following additional source
 - The [measured local terrain](Terrain.md) supplies elevation. Small crater bowls, fragments, fine surface relief, the dust effect and the microstructure of the blankets are artistic additions.
 
 The files with two-letter suffixes in `remaster/input/` are consecutive binary sections of individual JPEGs. The build reads them in alphabetical order. They can also be recovered with a command such as `cat remaster/input/weather.?? > work/weather.jpg`.
+
+## Interactive Moon
+
+The globe uses the project's reduced colour, height and normal maps from lunar imagery and elevation data. See NASA’s [CGI Moon Kit](https://science.nasa.gov/svs/cgi-moon-kit/) for the LRO colour and displacement products. Credits include NASA’s Scientific Visualization Studio, NASA/GSFC, Arizona State University and MIT. Fine slopes in the orbital view are supplemented procedurally. The local height field and attribution are documented separately in [Terrain](Terrain.md).

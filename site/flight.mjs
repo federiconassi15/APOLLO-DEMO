@@ -1,5 +1,5 @@
 import {clamp,smooth,mix,rad,sin,cos} from './geometry.mjs'
-import {relief} from './relief.mjs'
+import {terrainHeight} from './lunar.mjs'
 export const G=1.624, R=1737400, MU=4.90487e12, STEP=1/120
 export const clock=t=>[t/3600,t/60%60,t%60].map((x,i)=>String(Math.floor(Math.max(0,x))).padStart(i?2:3,'0')).join(':')
 export const chapter=[
@@ -20,7 +20,7 @@ export const chapter=[
  ['195:18:35','Splashdown','Pacific Ocean','Deploy the flotation collar and signal the recovery team.','Recover crew']
 ].map(([time,title,loc,brief,action],i)=>({time,title,loc,brief,action,i,met:time.split(':').reduce((a,v)=>a*60+Number(v),0)}))
 export const modes=['Assisted','Simulation','Historical']
-export const ground=(x,z)=>relief(x,z)
+export const ground=(x,z)=>terrainHeight(x,z)
 const norm=(x,z)=>Math.hypot(x,z)
 const get=(k,a,b)=>Number(k[a]||0)-Number(k[b]||0)
 // Seconds since GET 102:42:15, target feet above the site and westward speed
@@ -44,7 +44,7 @@ export function create(i=7,mode=0){
    let hist=mode===2
    Object.assign(s,{x:hist?ranges[0]:-13,z:hist?78:7,alt:hist?1780*.3048:mode?150:92,vx:hist?-125*.3048:1.6,vz:hist?-.6:-.55,vy:hist?-10.5:-3.2,roll:hist?-.19:0,
     met:chapter[8].met-(hist?205:mode?82:55),program:hist?'64':'66',fuel:hist?1090:mode?770:620,throttle:.27,auto:hist,trim:0})
- }else if(i===9)Object.assign(s,{x:-8.6,z:8.2,yaw:.79,look:.12,run:false})
+ }else if(i===9)Object.assign(s,{x:10,z:11,yaw:-.738,look:-.14,run:false})
  else if(i===10)Object.assign(s,{fuel:2353,throttle:1,program:'12',target:0})
  else if(i===11)Object.assign(s,{x:1.65,y:-1.1,z:24,vx:0,vy:0,vz:-.21,yaw:.07,fuel:100,alt:111000,program:'34'})
  else if(i===13)Object.assign(s,{alt:121920,vy:-1250,vx:10950,fuel:38,bank:48,program:'61'})
@@ -68,8 +68,9 @@ export function act(s,a){
    if((main&&(!s.gear||s.alt>3200||s.speed>120))||(!main&&(s.alt>7800||s.speed>195))){end(s,'Loss of vehicle','Parachutes exceeded their deployment envelope');return}
    s.gear=main?2:1;s.deployed=s.t;log(s,main?'Three main canopies':'Drogues out')
  }
- if(a==='jump'&&s.i===9&&s.alt<.04)s.vy=1.65
+ if(a==='jump'&&s.i===9&&s.alt===0&&s.vy===0){s.vy=1.65;s.takeoff=s.t}
  if(['flag','lr','seis','sample'].includes(a)&&s.i===9){
+   if(s.alt||s.vy)return 'Wait for ground contact'
    if(s.items.some(r=>r.type===a))return 'Already logged'
    const x=s.x+2.6*sin(s.yaw),z=s.z-2.6*cos(s.yaw)
    if(norm(x,z)<4||s.items.some(r=>norm(x-r.x,z-r.z)<1))return 'Find clear ground outside the landing gear'
@@ -188,16 +189,32 @@ function entry(s,k,h){
  else if(s.alt>130000||s.peak>12)end(s,'Entry lost',s.peak>12?'Excess deceleration':'Skipped out of the atmosphere')
 }
 function walk(s,k,h){
- let x=get(k,'right','left'),z=get(k,'back','forward'),a=clamp(h*(s.alt>.08?.65:3))
+ let x=get(k,'right','left'),z=get(k,'back','forward'),l=Math.max(1,norm(x,z)),speed=k.bound?2.45:1.43
  s.yaw+=get(k,'yaw+','yaw-')*h*1.65
- s.vx=mix(s.vx,2.1*(x*cos(s.yaw)-z*sin(s.yaw)),a);s.vz=mix(s.vz,2.1*(x*sin(s.yaw)+z*cos(s.yaw)),a)
+ const contact=s.alt===0&&s.vy===0
+ if(contact){
+   let dx=speed*(x*cos(s.yaw)-z*sin(s.yaw))/l-s.vx,dz=speed*(x*sin(s.yaw)+z*cos(s.yaw))/l-s.vz
+   let a=Math.min(1,1.52*h/(norm(dx,dz)||1))
+   s.vx+=dx*a;s.vz+=dz*a
+   if(k.bound&&norm(s.vx,s.vz)>1.16&&s.t-(s.landed||0)>.19)s.vy=.62
+ }
  let X=s.x+s.vx*h,Z=s.z+s.vz*h
- if(norm(X,Z)>2.35&&norm(X,Z)<275){s.x=X;s.z=Z}
- s.vy-=G*h;s.alt+=s.vy*h;if(s.alt<0){s.alt=0;s.vy=0}
- s.y=ground(s.x,s.z)+s.alt
+ if(norm(X,Z)>2.8&&norm(X,Z)<930){
+   s.x=X;s.z=Z
+ }else{s.vx=0;s.vz=0}
+ const base=ground(s.x,s.z),jump=!contact||s.vy>0
+ // Integrate in an inertial vertical coordinate. A falling floor cannot pull
+ // the suit down and a rising rim can intercept the arc before its apex.
+ if(jump){s.y+=s.vy*h-.5*G*h*h;s.vy-=G*h}
+ if(jump&&s.y>base){s.alt=s.y-base;return}
+ if(jump){s.impact=-s.vy;s.landed=s.t}
+ s.y=base;s.vy=0;s.alt=0
+ let distance=norm(s.vx,s.vz)*h
+ s.odometer=(s.odometer||0)+distance
  let prev=s.footprints.at(-1)
- if(s.alt<.06&&(!prev||norm(s.x-prev.x,s.z-prev.z)>.64)){
-  s.footprints.push({x:s.x,z:s.z,a:s.yaw,side:s.stepSide=s.stepSide===1?-1:1,t:s.t});if(s.footprints.length>160)s.footprints.shift()
+ if(jump||!prev||norm(s.x-prev.x,s.z-prev.z)>.53){
+  s.footprints.push({x:s.x,z:s.z,a:s.yaw,side:s.stepSide=s.stepSide===1?-1:1,t:s.t,impact:jump?s.impact:0})
+  if(s.footprints.length>256)s.footprints.shift()
  }
 }
 export const duration=[32,19,21,20,27,19,16,205,12,42,455,65,21,730,18]

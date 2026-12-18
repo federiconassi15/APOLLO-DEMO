@@ -14,7 +14,7 @@ Open the mission index to change stations. The simulation pauses under menus and
 | Damp rates | B | Hold B | B |
 | Abort | X | Abort or X | Back |
 | Enter the cabin | C | Cockpit | Y |
-| EVA hop | Space | Hop | A |
+| EVA jump | Space | Jump | A |
 | Photo mode | P | Camera, then Save photograph | Use the screen |
 | Help and navigation | H or Esc | Controls or Index | Use the screen |
 
@@ -50,3 +50,22 @@ The rehearsal selection supports 00, 63, 64, 66 and 68 on Eagle, and 00, 11, 30,
 **Ascent** uses a fixed-thrust engine. Let auto pitch guide the stage on the first attempt. On a manual attempt, pitch downrange gradually, damp rotation and observe radial velocity as horizontal speed builds. Leaving the simulated envelope ends the exercise.
 
 **Re-entry** uses bank angle to control the vertical lift component. Watch peak g and altitude. Release drogues below 7.8 km and 195 m/s, then deploy mains below 3.2 km and 120 m/s. Auto chute uses a narrower envelope. An early release, skipped entry, excessive deceleration or high-speed impact ends the attempt. These numbers are simulation limits only.
+
+## Playground controls
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Walk, drive or use jets | W A S D | Left stick |
+| Turn and pitch the camera | Arrow keys or drag | Drag the scene |
+| Jump or bound | Space or hold Shift while moving | Jump or hold Bound while moving |
+| Equipment and sample | G | Gear |
+| Throw a rock in practice | T | Throw rock |
+| Switch view | C | Helmet icon |
+| Rover brake | Space or B | Hold Brake |
+| Up and down in orbit | Space and Shift | Hold Up or Down |
+| Cancel relative motion | Hold B | Hold Brake |
+| Save a clean photograph | F | Camera icon |
+| Pause and controls | Esc or P | Pause |
+| Reset the current activity | R | Circular arrow or reset in Pause |
+
+On the globe, drag to spin, scroll or pinch to zoom, and move the Sun angle slider to bring out crater rims. At the landing site the amber reticle marks Eagle. In the mission EVA, select **Return to Eagle** to resume the flight at ascent.

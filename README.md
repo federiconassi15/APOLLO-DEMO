@@ -1,10 +1,23 @@
-# One Small Step · Remastered
+# One Small Step · Mission & Playground
 
 **FED–004  /  Apollo 11** &nbsp; [Open the mission](https://federiconassi15.github.io/APOLLO-DEMO/) · [Watch the film](https://federiconassi15.github.io/APOLLO-DEMO/#film) · [Land Eagle](https://federiconassi15.github.io/APOLLO-DEMO/#land)
 
 Follow Apollo 11 from Pad 39A to the Pacific in 15 chapters. The 1 minute 58 second film opens with NASA launch footage. The reconstruction moves from Earth orbit into Eagle’s flight deck, follows the descent to Tranquility Base, then cuts to the original first-step broadcast. English captions are available in the video controls.
 
 [![Twenty frames from the finished film, from the gantry to recovery](docs/Sequence.jpg)](docs/Sequence.jpg)
+
+## Explore without a flight plan
+
+Open the [Playground](https://federiconassi15.github.io/APOLLO-DEMO/#playground). Use the four tabs to change activities. The mission has its own [surface EVA](https://federiconassi15.github.io/APOLLO-DEMO/#walk) and a direct return to ascent.
+
+| Activity | Try this |
+| --- | --- |
+| [Moonwalk](https://federiconassi15.github.io/APOLLO-DEMO/#playground) | Hold a direction and jump. Turn in flight to watch your path stay fixed. Throw a rock, look back at your bootprints or open Gear to place experiments. |
+| [Rover](https://federiconassi15.github.io/APOLLO-DEMO/#rover) | Drive to Little West or use Locations to start on its rim. Choose On foot to get out, then select Rover to drive again. |
+| [Spacewalk](https://federiconassi15.github.io/APOLLO-DEMO/#spacewalk) | Fly around Columbia using short thrusts. Coast, brake, or release the retractable line. |
+| [Globe](https://federiconassi15.github.io/APOLLO-DEMO/#moon) | Spin the Moon, move the Sun to reveal relief or zoom to Tranquility Base. |
+
+Drag to look around. Use WASD or the on-screen stick to move. The helmet button changes perspective and the camera saves a clean frame. Pause for controls, location changes and surface lighting. The rover and orbital EVA are fictional training scenarios outside the Apollo 11 timeline. [Physics and assumptions](docs/Simulation.md#playground).
 
 ## Fly the last 92 metres
 
