@@ -1,20 +1,22 @@
-import {reels} from './reels.mjs?v=fcbc3a8bcb12'
-import {pressure} from './pressure.mjs?v=fcbc3a8bcb12'
-import {create,start,advance,act,chapter,modes,clock,ground,duration} from './flight.mjs?v=fcbc3a8bcb12'
-import {initCabin,drawCabin,operateCabin,buildCabin} from './cabin.mjs?v=fcbc3a8bcb12'
-import {scene,cameraPose,sizes} from './scene.mjs?v=fcbc3a8bcb12'
-import {model,installVehicle} from './fleet.mjs?v=fcbc3a8bcb12'
-import {PI,TAU,sin,cos,rad,clamp,smooth,mix,Mesh,I,T,RX,pivot} from './geometry.mjs?v=fcbc3a8bcb12'
-import {orbitChart} from './orbits.mjs?v=fcbc3a8bcb12'
-import {archive} from './archive.mjs?v=fcbc3a8bcb12'
-import {radio,cue,lines} from './radio.mjs?v=fcbc3a8bcb12'
+import {explorer} from './explorer.mjs?v=3067a3dc3354'
+import {reels} from './reels.mjs?v=3067a3dc3354'
+import {pressure} from './pressure.mjs?v=3067a3dc3354'
+import {create,start,advance,act,chapter,modes,clock,ground,duration} from './flight.mjs?v=3067a3dc3354'
+import {initCabin,drawCabin,operateCabin,buildCabin} from './cabin.mjs?v=3067a3dc3354'
+import {scene,cameraPose,sizes} from './scene.mjs?v=3067a3dc3354'
+import {model,installVehicle} from './fleet.mjs?v=3067a3dc3354'
+import {PI,TAU,sin,cos,rad,clamp,smooth,mix,Mesh,I,T,RX,pivot} from './geometry.mjs?v=3067a3dc3354'
+import {orbitChart} from './orbits.mjs?v=3067a3dc3354'
+import {archive} from './archive.mjs?v=3067a3dc3354'
+import {radio,cue,lines} from './radio.mjs?v=3067a3dc3354'
 
 const $=q=>document.getElementById(q),canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:true}),make=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c}
-const suffix='?v=fcbc3a8bcb12'
+const suffix='?v=3067a3dc3354'
 const asset=f=>globalThis.embedded?.[f]||(f+suffix)
 let opticDeck
 const imagery={}
 const sound=radio(asset)
+let inPlay=false,play,queued,coverTimer
 const home=$('home'),sky=$('sky'),hud=$('hud'),rail=$('rail'),strip=$('strip'),nav=$('views'),sheet=$('sheet'),player=$('player'),film=$('film')
 const data={LMdeck:['Eagle flight deck','Pick a control on the 3D assembly to operate it. The pilot view adds instrument markings, a sight and live flight data.'],CMdeck:['Columbia flight deck','Open the DSKY for step-by-step command entry. Pick a switch or breaker here to change power to that instrument.'],lm:['Eagle','The descent stage carried the engine, landing gear and most of the scientific cargo. The crew left it on the Moon.'],csm:['Columbia','The crew rode in the conical command module. The service module supplied electricity, oxygen and the big engine for lunar orbit.'],cm:['Command module','A honeycomb heat shield protected the blunt end during re-entry. A probe at the nose captured the lunar module.'],saturn:['Saturn V','Three stages, 110.6 metres tall. Five F-1 engines burned kerosene and liquid oxygen on the first stage.'],tower:['Launch umbilical tower','Swing arms carried propellants, power and access platforms to the vehicle at Pad 39A.'],suit:['A7L pressure suit','A removable backpack circulated oxygen and cooling water. A gold-coated visor protected the eyes from direct sunlight.'],lr:['Laser reflector','An array of 100 fused-silica corners returns light toward observatories on Earth, allowing precise ranging.'],seis:['Seismometer','Solar arrays powered a passive experiment that measured ground movement, including vibrations from the crew.'],chute:['Earth landing system','Three main parachutes slowed the command module after its two drogue parachutes released.']}
 const commandNames={0:'Launch',7:'Land Eagle',9:'Explore',10:'Ascend',11:'Dock',13:'Enter'}
@@ -45,7 +47,7 @@ function openSheet(type,body){
 function closeSheet(){runMenu='';sheet.hidden=true;sheet.replaceChildren();$('app').inert=false;dirty=true;focus?.focus?.({preventScroll:true})}
 function title(k,t){return '<div class="eyebrow">'+k+'</div><h2>'+t+'</h2>'}
 function menu(){
- openSheet('menu',title('FED — 004   /   APOLLO 11','Mission index')+'<div class="grid"><div class="col">'+(page!=='home'?row('return','Return to flight',chapter[s.i].title):'')+row('chapters','Flight plan','15 chapters')+row('chapter:7','Land Eagle','Simulator')+row('lm','Inside Eagle','LM-5')+row('cm','Inside Columbia','CSM-107')+row('chapter:9','Lunar walk','EVA')+row('control','Mission Control','Houston')+row('orbit','Trajectory','Earth • Moon')+'</div><div class="col">'+row('hangar','Engineering','Exploded views')+row('sandbox','Free flight','Sandbox')+row('archive','Mission archive','Photos & radio')+row('film','Watch film','01:58')+row('help','Flight manual','Controls')+row('settings','Display & sound','Settings')+row('home','Title screen','Home')+'</div></div>')
+ openSheet('menu',title('FED — 004   /   APOLLO 11','Mission index')+'<div class="grid"><div class="col">'+(page!=='home'?row('return','Return to flight',chapter[s.i].title):'')+row('playground','Playground','Free exploration')+row('chapters','Flight plan','15 chapters')+row('chapter:7','Land Eagle','Simulator')+row('lm','Inside Eagle','LM-5')+row('cm','Inside Columbia','CSM-107')+row('chapter:9','Lunar walk','EVA')+row('control','Mission Control','Houston')+row('orbit','Trajectory','Earth • Moon')+'</div><div class="col">'+row('hangar','Engineering','Exploded views')+row('sandbox','Free flight','Sandbox')+row('archive','Mission archive','Photos & radio')+row('film','Watch film','01:58')+row('help','Flight manual','Controls')+row('settings','Display & sound','Settings')+row('home','Title screen','Home')+'</div></div>')
 }
 function chapters(){openSheet('chapters',title('Ground elapsed time','Flight plan')+'<div class="grid"><div>'+chapter.slice(0,8).map(q=>indexLine(q.i)).join('')+'</div><div>'+chapter.slice(8).map(q=>indexLine(q.i)).join('')+'</div></div>')}
 function help(){
@@ -65,7 +67,32 @@ function select(i,now=false){
  makeS(i,i===7||i===10?mode:0);session=false;page='flight';sound.pause();closeSheet();layout()
  if(now)launch()
 }
+function hero(){
+ if(!render?.moon||inPlay||page!=='home')return
+ let q=$('limb'),scale=Math.min(1.7,1840/Math.max(width,height),window.devicePixelRatio||1)
+ let w=q.width=Math.round(width*scale),h=q.height=Math.round(height*scale)
+ render.moon.orbit(q.getContext('2d'),w,h,compact()?.398:.585,-1.19,.24,1.14)
+}
+function field(name='walk',mission=false){
+ if(!player.hidden)exitFilm()
+ clearKeys();closeSheet();sound.pause();s.run=false;inPlay=true;pending=false
+ $('app').hidden=true;$('sky').hidden=true;$('screen').hidden=true;$('still').hidden=true;photo=false
+ $('explorer').hidden=false
+ if(!ready){queued=[name,mission];$('statusLine').textContent='Preparing lunar terrain…';return}
+ if(!play)play=explorer($('explorer'),make,render,sound,aud,exitField)
+ queued=null;play.open(name,mission)
+ if(mission&&!manualMute){if(!sound.enabled)aud();if(sound.enabled)sound.play(2)}
+}
+function exitField(to='home'){
+ inPlay=false;queued=null;$('app').hidden=false;$('explorer').hidden=true
+ sound.pause();clearKeys();last=performance.now()
+ if(location.hash)history.replaceState(null,'',location.pathname+location.search)
+ if(to==='ascent')select(10)
+ else if(to==='hover')command('sandbox')
+ else{command('home');hero()}
+}
 function launch(){
+ if(s.i===9&&!inside){field('walk',true);return}
  if(s.result)return
  if(!ready){pending=true;toast('Preparing the instruments…');return}
  if(!sound.enabled&&page==='flight'&&!manualMute)aud()
@@ -151,6 +178,7 @@ function mapPage(){
  $('seek').oninput=e=>{seek=+e.target.value;dirty=true}
 }
 function layout(){
+ if(inPlay)return
  dirty=true;cached=false;hits=[];hardwarePick=null;canvas.title='';strip.innerHTML='';hud.innerHTML='';hud.className=''
  let o=page==='home'
  sky.hidden=home.hidden=!o;canvas.hidden=o;rail.hidden=!(o||page==='flight'&&!session&&!inside&&!s.result)
@@ -205,6 +233,7 @@ film.onerror=()=>{
 film.onloadeddata=()=>$('buffering').hidden=true;player.onpointermove=playerIdle;player.onpointerdown=playerIdle;film.onended=exitFilm;film.onpause=playerIdle
 function command(a){
  let [op,q]=a.split(':'),i=s.i
+ if(op==='playground'){field(q||'walk');return}
  if(op==='audio'){manualMute=sound.enabled;aud(!sound.enabled);if(runMenu==='settings')settings();return}
  if(op==='clip'){receive(+q);return}
  if(op==='photo'){gallery(+q);return}
@@ -315,6 +344,7 @@ for(let name of ['pointerup','pointercancel','lostpointercapture'])document.addE
 canvas.addEventListener('wheel',e=>{e.preventDefault();let fac=Math.exp(e.deltaY*.0012);if(page==='orbit')orbitZoom=clamp(orbitZoom/fac,.00055,84);else zoom=clamp(zoom*fac,.3,4);dirty=true},{passive:false})
 const keyMap={w:'throttle+',s:'throttle-',arrowup:'forward',arrowdown:'back',arrowright:'right',arrowleft:'left',a:'roll-',d:'roll+',q:'yaw-',e:'yaw+',i:'pitch+',k:'pitch-',b:'brake'}
 function key(e){
+ if(inPlay){if(queued&&e.key==='Escape')exitField();return}
  let k=e.key.toLowerCase(),down=e.type==='keydown'
  if(!down){delete keys[keyMap[k]];return}
  if(e.altKey||e.ctrlKey||e.metaKey)return
@@ -336,7 +366,7 @@ function key(e){
  if(k==='c'&&s.i!==9)click('cockpit')
  if(k==='p')click('photoMode')
 }
-addEventListener('keydown',key);addEventListener('keyup',key);addEventListener('resize',()=>{resize();layout()})
+addEventListener('keydown',key);addEventListener('keyup',key);addEventListener('resize',()=>{resize();layout();clearTimeout(coverTimer);coverTimer=setTimeout(hero,180)})
 addEventListener('blur',clearKeys);document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden){clearKeys();sound.pause();if(s.run){s.run=false;layout()}}})
 function input(){
  const k={...keys};for(let a of held.values())k[a]=1
@@ -453,7 +483,8 @@ function photograph(g,W,H,i){
  g.fillStyle='#020304';g.fillRect(0,0,W,H)
  const small=compact()
  const bg=i<=4||i===12?'limb':i<=7?'mare':null
- if(bg){
+ if(bg==='mare'&&render?.moon)render.moon.orbit(g,W,H,small?.34:.56,-1.06,.22,1.15)
+ else if(bg){
   const m=imagery[bg],w=Math.max(W*1.14,H*1.84)
   g.save();g.globalAlpha=bg==='mare'?.69:.91;g.translate(.48*W,H*(small?.31:.58))
   g.rotate(-.128);g.drawImage(m,-w/2,bg==='mare'?0:-w*.145,w,w*m.height/m.width);g.restore()
@@ -476,6 +507,7 @@ function renderHangar(W,H){
 }
 function frame(now){
  requestAnimationFrame(frame)
+ if(inPlay){if(ready)play?.frame(now);return}
  let dt=Math.min(.35,Math.max(0,(now-last)/1000));last=now
  if(runMenu||!player.hidden){
    if($('quote')&&sound.transcript)$('quote').textContent=sound.transcript
@@ -512,12 +544,12 @@ function frame(now){
  }
 }
 resize();layout();requestAnimationFrame(frame)
-const routes={land:'chapter:7',walk:'chapter:9',dock:'chapter:11',entry:'chapter:13',launch:'chapter:0',engineering:'hangar',archive:'archive',control:'control',eagle:'lm',columbia:'cm',map:'orbit',manual:'help',film:'film'}
-function route(){let a=routes[location.hash.slice(1)];if(a)command(a)}
+const routes={land:'chapter:7',playground:'playground:walk',walk:'eva',rover:'playground:rover',spacewalk:'playground:space',moon:'playground:moon',dock:'chapter:11',entry:'chapter:13',launch:'chapter:0',engineering:'hangar',archive:'archive',control:'control',eagle:'lm',columbia:'cm',map:'orbit',manual:'help',film:'film'}
+function route(){let a=routes[location.hash.slice(1)];if(inPlay){play?.close();exitField()}if(a)command(a)}
 addEventListener('hashchange',route)
 async function load(){
  let imgs=imagery
- const pictures={jpg:['archive/s69-39961','plain','terre','lune','soil','cloud','limb','field','mare','ocean'],webp:['horizon','console','cmdeck','flight','orbit','train','base','gear','columbia'],png:['console-z','cmdeck-z']}
+ const pictures={jpg:['archive/s69-39961','plain','terre','lune','soil','cloud','limb','field','mare','ocean'],webp:['height','normal','moon-2025','horizon','console','cmdeck','flight','orbit','train','base','gear','columbia'],png:['console-z','cmdeck-z']}
  async function image(k,file){
   let pic=new Image();pic.src=asset('assets/'+k+'.'+file);await pic.decode();imgs[k]=pic
  }
@@ -531,8 +563,9 @@ async function load(){
  if(page==='hangar'){part=-1;layout()}
  render=scene(make,imgs,Math.min(1680,Math.max(870,Math.round(canvas.width))))
  ready=true;dirty=true
+ if(queued)field(...queued);else hero()
  if(page!=='home'&&!session&&pending){pending=false;launch()}
 }
 let pending=false
 route()
-load().catch(e=>{console.error(e);toast('A map did not load. Reload to try again.')})
+load().catch(e=>{console.error(e);if(inPlay)$('statusLine').textContent='A map failed to load. Reload to try again.';else toast('A map did not load. Reload to try again.')})

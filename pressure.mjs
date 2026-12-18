@@ -1,6 +1,6 @@
-import {calibration} from './calibration.mjs?v=fcbc3a8bcb12'
-import {panel} from './instruments.mjs?v=fcbc3a8bcb12'
-import {clamp} from './geometry.mjs?v=fcbc3a8bcb12'
+import {calibration} from './calibration.mjs?v=3067a3dc3354'
+import {panel} from './instruments.mjs?v=3067a3dc3354'
+import {clamp} from './geometry.mjs?v=3067a3dc3354'
 // A narrow-baseline, depth-calibrated view of the same assembly as the 3D inspector.
 // Changing head position never shifts the window footage together with the astronaut.
 export function pressure(make,images){

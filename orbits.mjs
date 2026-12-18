@@ -1,5 +1,5 @@
-import {PI,TAU,clamp,sin,cos,mix} from './geometry.mjs?v=fcbc3a8bcb12'
-import {chapter} from './flight.mjs?v=fcbc3a8bcb12'
+import {PI,TAU,clamp,sin,cos,mix} from './geometry.mjs?v=3067a3dc3354'
+import {chapter} from './flight.mjs?v=3067a3dc3354'
 const AU=149597870.7
 // Two focus conics for the visual teaching plot. Time follows the chapter anchors.
 export function orbitChart(g,W,H,t,z=1,spin=0,compact=false){

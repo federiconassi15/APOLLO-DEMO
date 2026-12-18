@@ -1,4 +1,4 @@
-import {drawCabin} from './cabin.mjs?v=fcbc3a8bcb12'
+import {drawCabin} from './cabin.mjs?v=3067a3dc3354'
 // Project the individual instruments onto surveyed face planes of the flight deck.
 // Depth is in metres along the camera axis. The off-axis perspective is calibrated
 // in Blender, never inferred from the contents of an image.

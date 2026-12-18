@@ -298,3 +298,166 @@ h1{font-size:clamp(72px,min(10.21vw,16vh),190px);line-height:.922;letter-spacing
  .brief,#home .cta,#sheet:not([hidden])>h2,.explabel{animation:settle .38s ease-out both}
  button{transition:background .16s ease,color .16s ease,border-color .16s ease}
 }
+
+/* The orbital view is a projection of the lunar maps at the display resolution. */
+#limb{position:absolute;inset:0;width:100%;height:100%}
+#home .cta{gap:12px}
+#home .free{color:#211509;background:var(--a);border:1px solid var(--a);padding:0 24px;min-height:53px;gap:10px;font-size:16px}
+#home .free:hover{background:#ffcf90}
+#home .play{margin-left:14px;text-shadow:0 1px 5px #000}
+#home .play small{color:#f5f2e9}
+#home .play b{background:#0007}
+@media(max-width:900px),(max-height:580px){
+ #home .cta{gap:8px;flex-wrap:wrap}
+ #home .free,#home .cta .primary{padding:0 15px;min-height:46px;font-size:14px}
+ #home .play{margin:0 0 0 6px}
+}
+@media(max-width:520px) and (orientation:portrait){
+ #home .cta{width:93vw}
+ #home .play{flex-basis:100%;justify-content:flex-start;min-height:35px;margin:3px 0 0}
+ #home .play small{display:inline}
+}
+@media(max-width:350px){
+ #home .free svg{display:none}
+}
+#explorer,#world,#fieldUI,#flightPanel{position:fixed;inset:0;width:100%;height:100%}
+#explorer{--safe:clamp(20px,3vw,60px);--edge:clamp(15px,3.8vh,44px);--glass:#101113c2;--edgeLine:1px solid #e8e4d842;z-index:20;background:#010203;user-select:none;isolation:isolate;touch-action:none;color:#f8f6f1}
+#world{touch-action:none;cursor:grab}
+#world:active{cursor:grabbing}
+#fieldUI{pointer-events:none;background:linear-gradient(to bottom,#01020384,transparent 16%,transparent 72%,#0506061a 80%,#070807a6 94%,#050605db)}
+#explorer button{font:500 14px/1.15 Inter,Arial,sans-serif;pointer-events:auto;min-width:44px;min-height:44px;gap:9px;touch-action:none}
+#explorer button:disabled{opacity:.57;cursor:default}
+#explorer .strong{background:var(--a);color:#17120e;border-color:var(--a)}
+#explorer .lit,#explorer .held,#explorer button:active{color:#13110d;background:#ffcd8b}
+#fieldTop,#fieldEnd{position:absolute;left:var(--safe);right:var(--safe);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+#fieldTop{top:max(env(safe-area-inset-top),var(--edge))}
+#fieldEnd{bottom:max(env(safe-area-inset-bottom),var(--edge))}
+.exBack,.exMenu,#modes,#commands,#equipment,#fieldHint,#phase{display:flex;align-items:center}
+.exBack{gap:10px;justify-self:start}
+.exBack span{font-size:17px;letter-spacing:-.03em}
+.exMenu,#equipment{justify-self:end;gap:6px}
+.exBack button,.exMenu button,#equipment button,#commands button,#modes{background:var(--glass);border:var(--edgeLine);border-radius:8px;backdrop-filter:blur(10px)}
+#modes{gap:4px;padding:3px;border-radius:11px}
+#explorer #modes button{min-height:37px;padding:0 clamp(12px,1.53vw,30px);color:#e0e0df;border-radius:7px;letter-spacing:-.017em}
+#explorer #modes button[aria-pressed=true]{color:#14110c;background:#f4efe6}
+#explorer #modes button:hover:not([aria-pressed=true]){background:#ffffff1a;color:white}
+#explorer #modes .backUp{color:var(--a)}
+#readout{position:absolute;top:calc(max(env(safe-area-inset-top),var(--edge)) + 79px);left:var(--safe);text-shadow:0 1px 5px #000b}
+#readout small,.exDialog>small{font:12px/1.2 var(--mono);letter-spacing:.11em;color:var(--a)}
+#telemetry{font-size:clamp(21px,2.1vw,36px);line-height:1.28;letter-spacing:-.055em;font-variant-numeric:tabular-nums;margin:4px 0 2px;white-space:pre}
+#subline,#fieldHint,#phase{font:13px/1.25 var(--mono);color:#ebe9e2}
+#fieldHint{gap:10px;text-shadow:0 1px 3px #000a}
+#fieldHint i{display:inline-block;width:3px;height:3px;background:#d3d0c8;border-radius:50%}
+#explorer kbd{font:11px/1.1 var(--mono);letter-spacing:.02em;border:1px solid #e7e2d761;background:#edeae70d;border-radius:4px;padding:4px 6px}
+#explorer .strong kbd{border-color:#15161478;background:#00000008}
+#commands{gap:7px;justify-content:center;grid-column:2}
+#commands button,#equipment .case,#equipment .returnLM{padding:0 17px;min-height:46px;letter-spacing:-.012em}
+#commands [data-op=more],#commands [data-op=less]{padding:0}
+#equipment{grid-column:3}
+#equipment .returnLM{display:none}
+#equipment small{font-size:12px;color:var(--a);letter-spacing:0}
+#joystick{display:none}
+#phase{grid-row:1;grid-column:3;gap:14px;justify-self:end}
+#explorer input{accent-color:var(--a);height:34px;max-width:100%;pointer-events:auto}
+#statusLine{position:absolute;top:72%;left:50%;transform:translate(-50%,-50%);padding:10px 20px;max-width:86%;width:max-content;background:#070809d9;font:14px/1.4 var(--mono);border-radius:7px;text-align:center;pointer-events:none}
+#statusLine:empty{display:none}
+#flightPanel{background:#03040570;backdrop-filter:blur(7px);display:grid;place-items:center;overflow:auto;touch-action:pan-y;padding:20px}
+.exDialog{position:relative;width:min(410px,100%);background:#101113f5;border:var(--edgeLine);border-radius:14px;padding:30px}
+#explorer .exDialog button{touch-action:manipulation}
+.exDialog .closeField{position:absolute;right:14px;top:14px}
+.exDialog h2{margin:12px 0 8px;font-size:36px;font-weight:400;line-height:1.1;letter-spacing:-.052em}
+.exDialog p{font-size:15px;line-height:1.51;color:#d4d4d0;margin:16px 0}
+.exDialog p.plain{font-size:13px;color:#acaeae}
+.exDialog .log{margin-top:24px}
+.exDialog .log button{width:100%;padding:6px 0;justify-content:space-between;border-top:var(--edgeLine);min-height:51px}
+.exDialog .log small{letter-spacing:.06em;font-size:11px;color:var(--a)}
+.exDialog .wide{width:100%;margin-top:18px;border:var(--edgeLine);border-radius:6px}
+.exOptions{display:flex;gap:8px;flex-wrap:wrap}
+.exOptions button{flex:1;padding:0 13px;border:var(--edgeLine);border-radius:6px}
+.exDialog .lightControl{display:grid;grid-template-columns:1fr auto;font-size:14px;margin:17px 0}
+.lightControl output{font-family:var(--mono);color:var(--a)}
+.lightControl input{width:100%;grid-column:1/-1}
+@media(min-width:1051px){
+ #explorer[data-activity=moon] #fieldHint{font-size:0;gap:0}
+ #explorer[data-activity=moon] #fieldHint>*{display:none}
+ #explorer[data-activity=moon] #fieldHint:before{content:'Drag to spin · Scroll to zoom';font-size:12px}
+}
+@media(max-width:1170px){
+ #fieldHint{font-size:12px;gap:7px}
+ #commands button,#equipment .case{padding:0 13px}
+ #explorer[data-activity=moon] #fieldHint{display:none}
+ #explorer[data-activity=moon] #commands{grid-column:1/3;justify-self:start}
+}
+@media(max-width:1020px),(pointer:coarse){
+ #fieldEnd{grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:10px}
+ #fieldHint,#explorer kbd{display:none}
+ #equipment{grid-column:2;grid-row:1}
+ #commands{grid-column:2;grid-row:2;justify-self:end}
+ #commands button,#equipment .case{min-height:46px;padding:0 17px}
+ #joystick{display:grid;place-items:center;grid-column:1;grid-row:1/3;width:116px;height:116px;border-radius:50%;border:1.5px solid #fff9;background:radial-gradient(#13141391,#16161551);pointer-events:auto;touch-action:none;align-self:end}
+ #thumb{width:48%;height:48%;border-radius:50%;background:#fffbf1db;box-shadow:0 3px 11px #0004}
+ #phase{grid-column:1/-1;grid-row:1;justify-self:center}
+ #phase input{width:min(42vw,210px)}
+ #explorer[data-activity=moon] #commands{grid-column:1/-1;justify-self:center}
+ #explorer[data-activity=moon] #equipment{display:none}
+ #explorer[data-activity=moon] #fieldEnd{grid-template-columns:1fr}
+}
+@media(max-width:800px){
+ #explorer{--safe:16px;--edge:16px}
+ .exBack span{font-size:15px}
+ #fieldTop{grid-template-columns:auto 1fr;gap:12px}
+ #modes{grid-column:1/-1;grid-row:2;width:100%;max-width:440px;justify-self:center}
+ #explorer #modes button{flex:1;min-width:0;font-size:13px;padding:0 5px}
+ #readout{top:calc(max(env(safe-area-inset-top),var(--edge)) + 116px)}
+ #telemetry{font-size:22px}
+ #readout small{font-size:10px}
+ #subline{font-size:11px}
+ #explorer button{font-size:13px}
+ #fieldEnd{gap:9px}
+ #commands{gap:5px}
+ #equipment{gap:5px}
+ #commands button,#equipment .case{padding:0 12px}
+ #joystick{width:clamp(82px,26vw,115px);height:clamp(82px,26vw,115px)}
+ #explorer[data-activity=moon] #readout{top:calc(max(env(safe-area-inset-top),var(--edge)) + 114px)}
+ #explorer[data-activity=moon] #readout small{display:none}
+ #explorer[data-activity=moon] #telemetry{font:14px/1.3 var(--mono);letter-spacing:0}
+}
+@media(max-width:520px){
+ #commands button,#equipment .case{padding:0 9px}
+ #explorer[data-activity=moon] #commands{flex-wrap:wrap}
+ #explorer #commands [data-op=jump],#explorer #commands [data-op=brake]{flex:1}
+ #statusLine{top:66%;font-size:12px;padding:8px 11px}
+ #explorer .case small{display:none}
+}
+@media(max-width:390px){
+ #explorer{--safe:11px}
+ #commands button,#equipment .case{font-size:12px;padding:0 8px}
+ #explorer[data-activity=rover] #commands{flex-wrap:wrap}
+ #explorer[data-activity=moon] #commands{gap:4px}
+ #joystick{width:23vw;height:23vw}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #explorer{--safe:15px;--edge:10px}
+ #fieldTop{display:flex;justify-content:space-between;gap:6px}
+ #modes{width:auto;gap:1px}
+ #explorer #modes button{padding:0 12px;font-size:13px;min-width:auto}
+ #readout,#explorer[data-activity=moon] #readout{top:68px}
+ #readout small{font-size:10px}
+ #telemetry{font-size:19px}
+ #subline{font-size:11px}
+ #joystick{width:91px;height:91px}
+ .exBack span{display:none}
+ #fieldEnd{gap:6px}
+ .exMenu{gap:4px}
+ #explorer #fieldEnd button{min-height:41px;padding:0 11px}
+ #explorer[data-activity=moon] #fieldEnd{display:flex;justify-content:space-between}
+ #phase{gap:6px;font-size:11px}
+ #phase input{width:16vw}
+ #explorer[data-activity=moon] #commands{gap:3px}
+ #statusLine{top:60%;font-size:12px}
+}
+@media(max-width:660px) and (orientation:landscape){
+ #explorer #modes button{padding:0 6px;font-size:12px}
+ #explorer button{min-width:39px;min-height:39px}
+ #phase label{display:none}
+}

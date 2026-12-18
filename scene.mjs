@@ -1,7 +1,9 @@
-import {PI,TAU,sin,cos,clamp,smooth,mix,T,S,M,mm,RY,RX,RZ,camera,screen,Y,O,I,add,mul,pt,rad,unit,pivot} from './geometry.mjs?v=fcbc3a8bcb12'
-import {random,model} from './fleet.mjs?v=fcbc3a8bcb12'
-import {groundMesh,Optics,shadow} from './raster.mjs?v=fcbc3a8bcb12'
-import {ground,duration} from './flight.mjs?v=fcbc3a8bcb12'
+import {PI,TAU,sin,cos,clamp,smooth,mix,T,S,M,mm,RY,RX,RZ,camera,screen,Y,O,I,add,mul,pt,rad,unit,pivot} from './geometry.mjs?v=3067a3dc3354'
+import {random,model} from './fleet.mjs?v=3067a3dc3354'
+import {groundMesh,Optics,shadow} from './raster.mjs?v=3067a3dc3354'
+import {ejecta} from './lunar.mjs?v=3067a3dc3354'
+import {makeMoon} from './sphere.mjs?v=3067a3dc3354'
+import {ground,duration} from './flight.mjs?v=3067a3dc3354'
 export function globe(make,maps,earth,N=1500,phase=.54){
  let c=make(N,N),ctx=c.getContext('2d'),im=ctx.createImageData(N,N),p=im.data
  let q=earth?maps.terre:maps.lune,f=maps.cloud
@@ -36,7 +38,7 @@ export function cameraPose(i,s,t){
   case 1:case 2:return {az:.32+a,el:.25,at:[0,14,0],span:33,lens:2}
   case 3:return {az:-.14+a,el:.1,at:[0,0,0],span:24,lens:1.7}
   case 4:case 5:case 6:case 12:return {az:.51+a,el:.15,at:[0,0,0],span:i===6?19:17,lens:2}
-  case 7:case 8:case 10:return {az:-.81+a*.26,el:i===7?.34:i===10?.24:.045,at:[0,3.04,0],span:12.45,lens:1.63}
+  case 7:case 8:case 10:return {az:.92+a*.26,el:i===7?.34:i===10?.24:.045,at:[0,3.04,0],span:12.45,lens:1.63}
   case 11:return {az:.34,el:.19,at:[0,0,0],span:15+s.z*.75,lens:1.64}
   case 13:case 14:return {az:.4,el:.095,at:[0,1.26,0],span:7.6,lens:2}
   default:return {at:O,span:12,el:.15,az:0}
@@ -44,13 +46,14 @@ export function cameraPose(i,s,t){
 }
 export const sizes={LMdeck:1.55,CMdeck:1.55,lm:11,csm:14,cm:5.8,saturn:140,suit:2.55,tower:151,chute:81,ascent:6.3,descent:11,flag:3.4,lr:1.1,seis:2.6}
 export function scene(make,images,res=1220){
+ const moon=images.height&&images.normal&&images['moon-2025']?makeMoon(make,images):null
  let maps={},spheres={},glows={},rnd=random(),dust=Array.from({length:390},()=>[rnd()*TAU,rnd(),rnd(),rnd()])
  for(let n of ['terre','lune','cloud','soil','field','plain']){
    if(!images[n])continue
    let img=images[n],q=make(img.width,img.height),cx=q.getContext('2d')
    cx.drawImage(img,0,0);maps[n]=cx.getImageData(0,0,img.width,img.height).data
  }
- let raster=new Optics(make,maps.soil,maps.field,maps.plain),terrain,lastKey
+ let raster=new Optics(make,maps.soil,maps.field,maps.plain),terrain,lastKey,stones,stoneKey
  function render(ctx,W,H,s,opt={}){
   const i=s.i,t=opt.t??s.t,ratio=W/H,f=clamp(t/duration[i]),k=opt.kind,quality=opt.quality||1,base=opt.inside,view=opt.view
   const p={...cameraPose(i,s,t),...opt.cam}
@@ -75,6 +78,7 @@ export function scene(make,images,res=1220){
   if(!walk&&!base)p.span*=Math.max(1,(opt.fit||1.02)/ratio)
   const cam=camera(p,ratio)
   const w=Math.max(2,Math.floor(W*quality)),h=Math.max(2,Math.floor(H*quality))
+  raster.light=null
   raster.begin(cam,w,h,sun,k?.29:i===0?.29:land?.244:.149)
   ctx.save()
   function disc(type,cx,cy,r,angle=0,phase=.54){
@@ -98,7 +102,7 @@ export function scene(make,images,res=1220){
    ctx.drawImage(glows[c],x-r,y-r,2*r,2*r)
   }
   function point(v){let q=screen(cam,v);return [q[0]*W,q[1]*H]}
-  function draw(name,m=I,e=0,fun=null,sh=false){raster.draw(name,m,e,fun,sh?shadow(groundY,sun):null)}
+  function draw(name,m=I,e=0,fun=null,sh=false){if(sh&&raster.light)return;raster.draw(name,m,e,fun,sh?shadow(groundY,sun):null)}
   function stack(matrix){
    draw('adapter',matrix)
    draw('csm',mm(matrix,T(0,29.87,0)))
@@ -136,10 +140,8 @@ export function scene(make,images,res=1220){
     const l=Math.min(W*.78,H*(base?.79:1.1-f*.62))
     ctx.drawImage(images.ocean,W*(base?.46:.225)-l*.5,.352*H-l*.5,l,l)
    }
-   else if((i===5||i===6||i===11||orbit)&&images.mare){
-    let w=Math.max(1.47*W,1.92*H)
-    ctx.save();ctx.translate(.5*W,H*.453);ctx.rotate(-.132)
-    ctx.globalAlpha=.73;ctx.drawImage(images.mare,-w*(.57-.057*sin(.051*t)),0,w,w);ctx.restore()
+   else if((i===5||i===6||i===11||orbit)&&moon){
+     moon.orbit(ctx,W,H,.46,-1.23+.01*Math.round(t/3),.19,1.21)
    }
    else if(i===4)disc('earth',base?.43:.27-f*.09,base?.31:.5,.24-f*.16,.41,.78)
    else if(i===5||i===6||i===11||orbit)disc('moon',.7,1.78-(orbit?.24:0),1.36,-.4+.014*t,.46)
@@ -158,10 +160,22 @@ export function scene(make,images,res=1220){
    if(land&&!orbit){
     let key=Math.round(cam.eye[0]/16)+','+Math.round(cam.eye[2]/16)+','+(res>1600)
     if(key!==lastKey){terrain=groundMesh(cam.eye[0],cam.eye[2],res>1320?2:1);lastKey=key}
-    draw(terrain)
     const landAngle=-1.34
     let pose=M(T(s.x,groundY+(i===7?Math.max(0,s.alt):0),s.z),RY(landAngle-s.yaw),RZ(s.roll),RX(s.pitch))
     if(i===9)pose=M(T(0,0,0),RY(landAngle))
+    let near=s.alt<42&&!s.abort
+    if(near){
+      let mark=Math.round(s.x/8)+','+Math.round(s.z/8)
+      if(mark!==stoneKey){stones=ejecta(s.x,s.z);stoneKey=mark}
+      raster.sunlight(s.x,groundY,s.z,sun[1]/sun[0],832,46)
+      raster.cast(stones)
+      if(i===10){
+        raster.cast('descent',RY(landAngle))
+        raster.cast('ascent',M(T(s.x,groundY+s.alt,s.z),RZ(-s.pitch),RY(landAngle)))
+      }else raster.cast('lm',pose)
+    }
+    draw(terrain)
+    if(near)draw(stones)
     if(i===10||s.abort){
      let dist=s.abort?s.t-s.atAbort:t
      const ap=M(T(s.x,groundY+s.alt,s.z),RZ(-s.pitch),RY(landAngle))
@@ -171,7 +185,7 @@ export function scene(make,images,res=1220){
      draw('lm',pose,0,null,true)
      if(opt.suit){let q=opt.suit,man=M(T(q.x,ground(q.x,q.z)+(q.y||0),q.z),RY(q.a)),fun=p=>{
       let d=p.group.endsWith('-1')?-1:1,arm=p.group.startsWith('arm'),leg=p.group.startsWith('leg')
-      return arm||leg?pivot([0,arm?1.33:.76,0],RX(d*(arm?-.31:.56)*sin(q.step))):I
+      return arm||leg||p.group.startsWith('shin')?pivot([0,arm?1.33:.76,0],RX(d*(arm?-.31:.56)*sin(q.step))):I
      };draw('suit',man,0,fun,true);draw('suit',man,0,fun)}
      draw('lm',pose)
     }
@@ -235,5 +249,6 @@ export function scene(make,images,res=1220){
   }
   ctx.restore();return {cam,point,pick:(x,y)=>raster.pick(x*w/W,y*h/H)}
  }
+ render.maps=maps;render.moon=moon
  return render
 }
